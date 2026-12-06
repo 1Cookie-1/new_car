@@ -327,12 +327,21 @@ static void test_overlap(void)
     memset(&r, 0, sizeof(r));
     CHECK(TaskCode_Parse((const char *)&r, sizeof(r), &r) == TASKCODE_PARSE_ERR_OVERLAP);
 
-    /* result 落在 text 可读范围内 */
+    /* result 落在 text 前 16 字节内 */
     memset(buf, 0, sizeof(buf));
     {
         TaskCode_ParseResult *rp = (TaskCode_ParseResult *)(buf + 4);
         CHECK(TaskCode_Parse(buf, sizeof(buf), rp) == TASKCODE_PARSE_ERR_OVERLAP);
     }
+
+    /* text_capacity > 16，result 与输入缓冲区在第 16 字节之后重叠 */
+    memset(buf, 0x5A, sizeof(buf));
+    {
+        TaskCode_ParseResult *rp = (TaskCode_ParseResult *)(buf + 20);
+        CHECK(TaskCode_Parse(buf, sizeof(buf), rp) == TASKCODE_PARSE_ERR_OVERLAP);
+    }
+    /* 返回 OVERLAP 前未触碰 result（整个缓冲区保持原样） */
+    CHECK(mem_all_byte(buf, sizeof(buf), 0x5A));
 }
 
 static void test_result_state_on_failure(void)

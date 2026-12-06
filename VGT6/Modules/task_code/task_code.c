@@ -51,7 +51,7 @@ TaskCode_ParseStatus TaskCode_Parse(const char *text, size_t text_capacity,
     if (text_capacity < TASKCODE_TEXT_BUF_LEN) {
         return TASKCODE_PARSE_ERR_CAPACITY;
     }
-    if (ranges_overlap(text, TASKCODE_TEXT_BUF_LEN, result, sizeof(*result))) {
+    if (ranges_overlap(text, text_capacity, result, sizeof(*result))) {
         return TASKCODE_PARSE_ERR_OVERLAP;
     }
 
