@@ -1,0 +1,14 @@
+# 构建产物
+build/
+cmake-build-*/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.su
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
