@@ -5,6 +5,7 @@
  * 本测试使用主机 C 编译器独立构建，绝不进入 STM32 固件构建目标。
  */
 #include <stdio.h>
+#include <stddef.h>
 #include <string.h>
 
 #include "task_code.h"
@@ -445,6 +446,23 @@ static void test_overlap(void)
     CHECK(mem_all_byte(buf, sizeof(buf), 0x5A));
 }
 
+/* 相邻布局测试结构体：text 与 result 两成员之间必须无填充、字节紧邻。 */
+typedef struct {
+    char text[TASKCODE_TEXT_BUF_LEN];
+    TaskCode_ParseResult result;
+} TaskCode_AdjacentTextFirst;
+
+typedef struct {
+    TaskCode_ParseResult result;
+    char text[TASKCODE_TEXT_BUF_LEN];
+} TaskCode_AdjacentResultFirst;
+
+/* 编译期布局检查：确保相邻测试所依赖的“无填充紧邻”成立。 */
+_Static_assert(offsetof(TaskCode_AdjacentTextFirst, result) == TASKCODE_TEXT_BUF_LEN,
+               "TaskCode_AdjacentTextFirst.result must be at offset TASKCODE_TEXT_BUF_LEN");
+_Static_assert(offsetof(TaskCode_AdjacentResultFirst, text) == sizeof(TaskCode_ParseResult),
+               "TaskCode_AdjacentResultFirst.text must be at offset sizeof(TaskCode_ParseResult)");
+
 static void test_overlap_direction_and_adjacent(void)
 {
     TaskCode_ParseResult *rp;
@@ -458,25 +476,26 @@ static void test_overlap_direction_and_adjacent(void)
     /* 重叠失败时输入与 result 原内容均未被修改 */
     CHECK(mem_all_byte(buf, sizeof(buf), 0x5A));
 
-    /* result 恰好位于 text 之后（相邻但不重叠）：应正常解析 */
+    /* text 数组后紧邻 TaskCode_ParseResult（相邻但不重叠）：应正常解析 */
     {
-        TaskCode_ParseResult *res = (TaskCode_ParseResult *)(buf + 16);
-        memcpy(buf, "156+123+516+231", 15u);
-        buf[15] = '\0';
-        memset(buf + 16, 0x5A, sizeof(*res));
-        CHECK(TaskCode_Parse(buf, 16u, res) == TASKCODE_PARSE_OK);
-        CHECK(strcmp(res->raw, "156+123+516+231") == 0);
+        TaskCode_AdjacentTextFirst s;
+
+        memcpy(s.text, "156+123+516+231", 15u);
+        s.text[15] = '\0';
+        memset(&s.result, 0x5A, sizeof(s.result));
+        CHECK(TaskCode_Parse(s.text, TASKCODE_TEXT_BUF_LEN, &s.result) == TASKCODE_PARSE_OK);
+        CHECK(strcmp(s.result.raw, "156+123+516+231") == 0);
     }
 
-    /* result 恰好结束于 text 起始地址（相邻但不重叠）：应正常解析 */
+    /* TaskCode_ParseResult 后紧邻 text 数组（相邻但不重叠）：应正常解析 */
     {
-        TaskCode_ParseResult *res = (TaskCode_ParseResult *)(buf + 0);
-        char *txt = buf + 28;
-        memcpy(txt, "156+123+516+231", 15u);
-        txt[15] = '\0';
-        memset(buf, 0x5A, sizeof(*res));
-        CHECK(TaskCode_Parse(txt, 16u, res) == TASKCODE_PARSE_OK);
-        CHECK(strcmp(res->raw, "156+123+516+231") == 0);
+        TaskCode_AdjacentResultFirst s;
+
+        memcpy(s.text, "156+123+516+231", 15u);
+        s.text[15] = '\0';
+        memset(&s.result, 0x5A, sizeof(s.result));
+        CHECK(TaskCode_Parse(s.text, TASKCODE_TEXT_BUF_LEN, &s.result) == TASKCODE_PARSE_OK);
+        CHECK(strcmp(s.result.raw, "156+123+516+231") == 0);
     }
 }
 
