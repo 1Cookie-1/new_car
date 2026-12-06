@@ -105,6 +105,23 @@ static void test_capacity(void)
     CHECK(TaskCode_Parse("156+123+516+231", 0u, &r) == TASKCODE_PARSE_ERR_CAPACITY);
 }
 
+static void test_parse_check_order(void)
+{
+    TaskCode_ParseResult r;
+
+    /* result 与 text 同时为 NULL：result 最先检查，报 NULL_RESULT */
+    CHECK(TaskCode_Parse(NULL, 16u, NULL) == TASKCODE_PARSE_ERR_NULL_RESULT);
+
+    /* text 为 NULL 且 capacity 不足：text 检查先于 capacity，报 NULL_TEXT */
+    CHECK(TaskCode_Parse(NULL, 0u, &r) == TASKCODE_PARSE_ERR_NULL_TEXT);
+
+    /* capacity 不足且 text 与 result 重叠：capacity 检查先于 overlap，报 CAPACITY，
+     * 且 result 保持原样（CAPACITY 在清零 result 之前返回）。 */
+    memset(&r, 0x5A, sizeof(r));
+    CHECK(TaskCode_Parse((const char *)&r, 15u, &r) == TASKCODE_PARSE_ERR_CAPACITY);
+    CHECK(result_is_byte(&r, 0x5A));
+}
+
 static void test_length_error(void)
 {
     TaskCode_ParseResult r;
@@ -142,6 +159,25 @@ static void test_non_digit(void)
     CHECK(TaskCode_Parse("156+12x+516+231", 16u, &r) == TASKCODE_PARSE_ERR_NON_DIGIT);
 }
 
+static void test_ascii_digit_boundary(void)
+{
+    TaskCode_ParseResult r;
+    char s1[16];
+    char s2[16];
+
+    /* '/'（0x2F，恰在 '0' 之下）应报非数字 */
+    memcpy(s1, "156+123+516+231", 15u);
+    s1[0] = '/';
+    s1[15] = '\0';
+    CHECK(TaskCode_Parse(s1, 16u, &r) == TASKCODE_PARSE_ERR_NON_DIGIT);
+
+    /* ':'（0x3A，恰在 '9' 之上）应报非数字 */
+    memcpy(s2, "156+123+516+231", 15u);
+    s2[0] = ':';
+    s2[15] = '\0';
+    CHECK(TaskCode_Parse(s2, 16u, &r) == TASKCODE_PARSE_ERR_NON_DIGIT);
+}
+
 static void test_color_out_of_range(void)
 {
     TaskCode_ParseResult r;
@@ -166,6 +202,40 @@ static void test_color_out_of_range(void)
     CHECK(rep.first_error.actual_value == 7u);
 }
 
+static void test_color_boundaries(void)
+{
+    TaskCode_ParseResult r;
+    TaskCode_ValidateReport rep;
+
+    /* 颜色下界 1 与上界 6 均合法 */
+    CHECK(TaskCode_Parse("126+123+345+231", 16u, &r) == TASKCODE_PARSE_OK);
+    rep = TaskCode_Validate(&r);
+    CHECK(rep.status == TASKCODE_VALIDATE_OK);
+
+    /* 上界之外的 8 报颜色越界 */
+    CHECK(TaskCode_Parse("128+123+345+231", 16u, &r) == TASKCODE_PARSE_OK);
+    rep = TaskCode_Validate(&r);
+    CHECK(rep.status == TASKCODE_VALIDATE_ERR_SEMANTIC);
+    CHECK(rep.first_error.error_type == TASKCODE_SEM_ERR_COLOR_OUT_OF_RANGE);
+    CHECK(rep.first_error.group_index == 0u);
+    CHECK(rep.first_error.digit_index == 2u);
+    CHECK(rep.first_error.actual_value == 8u);
+
+    /* 上界之外的 9 报颜色越界 */
+    CHECK(TaskCode_Parse("129+123+345+231", 16u, &r) == TASKCODE_PARSE_OK);
+    rep = TaskCode_Validate(&r);
+    CHECK(rep.status == TASKCODE_VALIDATE_ERR_SEMANTIC);
+    CHECK(rep.first_error.error_type == TASKCODE_SEM_ERR_COLOR_OUT_OF_RANGE);
+    CHECK(rep.first_error.group_index == 0u);
+    CHECK(rep.first_error.digit_index == 2u);
+    CHECK(rep.first_error.actual_value == 9u);
+
+    /* 位置组中的 8/9 不应被当作颜色越界 */
+    CHECK(TaskCode_Parse("156+898+516+231", 16u, &r) == TASKCODE_PARSE_OK);
+    rep = TaskCode_Validate(&r);
+    CHECK(rep.status == TASKCODE_VALIDATE_OK);
+}
+
 static void test_color_duplicate(void)
 {
     TaskCode_ParseResult r;
@@ -186,6 +256,22 @@ static void test_color_duplicate(void)
     CHECK(rep.status == TASKCODE_VALIDATE_ERR_SEMANTIC);
     CHECK(rep.first_error.error_type == TASKCODE_SEM_ERR_COLOR_DUPLICATE);
     CHECK(rep.first_error.group_index == 2u);
+    CHECK(rep.first_error.digit_index == 2u);
+    CHECK(rep.first_error.actual_value == 6u);
+}
+
+static void test_color_duplicate_third_vs_second(void)
+{
+    TaskCode_ParseResult r;
+    TaskCode_ValidateReport rep;
+
+    /* 第三个颜色与第二个颜色重复（v2 == v1 分支）：
+     * 按接口约定在重复值第二次出现处（digit_index=2）报告。 */
+    CHECK(TaskCode_Parse("166+123+516+231", 16u, &r) == TASKCODE_PARSE_OK);
+    rep = TaskCode_Validate(&r);
+    CHECK(rep.status == TASKCODE_VALIDATE_ERR_SEMANTIC);
+    CHECK(rep.first_error.error_type == TASKCODE_SEM_ERR_COLOR_DUPLICATE);
+    CHECK(rep.first_error.group_index == 0u);
     CHECK(rep.first_error.digit_index == 2u);
     CHECK(rep.first_error.actual_value == 6u);
 }
@@ -216,6 +302,21 @@ static void test_error_priority(void)
     CHECK(rep.first_error.error_type == TASKCODE_SEM_ERR_COLOR_OUT_OF_RANGE);
     CHECK(rep.first_error.digit_index == 2u);
     CHECK(rep.first_error.actual_value == 0u);
+}
+
+static void test_validate_integrity_priority(void)
+{
+    TaskCode_ParseResult r;
+    TaskCode_ValidateReport rep;
+
+    /* 颜色组存在越界值（0，本应报语义错误），位置组存在损坏值（10，>9）：
+     * 数字完整性检查先于语义检查，必须报 INTEGRITY。 */
+    memset(&r, 0, sizeof(r));
+    r.groups.digit[0][0] = 0u;   /* 颜色越界 */
+    r.groups.digit[1][2] = 10u;  /* 位置组损坏 >9 */
+    rep = TaskCode_Validate(&r);
+    CHECK(rep.status == TASKCODE_VALIDATE_ERR_INTEGRITY);
+    CHECK(rep.pending == TASKCODE_PENDING_RULES_MASK);
 }
 
 static void test_position_not_validated(void)
@@ -344,6 +445,41 @@ static void test_overlap(void)
     CHECK(mem_all_byte(buf, sizeof(buf), 0x5A));
 }
 
+static void test_overlap_direction_and_adjacent(void)
+{
+    TaskCode_ParseResult *rp;
+    char buf[64];
+
+    /* result 起始地址位于 text 之前且区间重叠（覆盖 ua > ub 分支） */
+    memset(buf, 0x5A, sizeof(buf));
+    rp = (TaskCode_ParseResult *)(buf + 0);
+    /* text 起点 buf+20，容量 16；result 区间 [0,28) 与 text 区间 [20,36) 重叠 */
+    CHECK(TaskCode_Parse(buf + 20, 16u, rp) == TASKCODE_PARSE_ERR_OVERLAP);
+    /* 重叠失败时输入与 result 原内容均未被修改 */
+    CHECK(mem_all_byte(buf, sizeof(buf), 0x5A));
+
+    /* result 恰好位于 text 之后（相邻但不重叠）：应正常解析 */
+    {
+        TaskCode_ParseResult *res = (TaskCode_ParseResult *)(buf + 16);
+        memcpy(buf, "156+123+516+231", 15u);
+        buf[15] = '\0';
+        memset(buf + 16, 0x5A, sizeof(*res));
+        CHECK(TaskCode_Parse(buf, 16u, res) == TASKCODE_PARSE_OK);
+        CHECK(strcmp(res->raw, "156+123+516+231") == 0);
+    }
+
+    /* result 恰好结束于 text 起始地址（相邻但不重叠）：应正常解析 */
+    {
+        TaskCode_ParseResult *res = (TaskCode_ParseResult *)(buf + 0);
+        char *txt = buf + 28;
+        memcpy(txt, "156+123+516+231", 15u);
+        txt[15] = '\0';
+        memset(buf, 0x5A, sizeof(*res));
+        CHECK(TaskCode_Parse(txt, 16u, res) == TASKCODE_PARSE_OK);
+        CHECK(strcmp(res->raw, "156+123+516+231") == 0);
+    }
+}
+
 static void test_result_state_on_failure(void)
 {
     TaskCode_ParseResult r;
@@ -393,17 +529,23 @@ int main(void)
     test_normal_parse();
     test_null_pointers();
     test_capacity();
+    test_parse_check_order();
     test_length_error();
     test_separator_error();
     test_non_digit();
+    test_ascii_digit_boundary();
     test_color_out_of_range();
+    test_color_boundaries();
     test_color_duplicate();
+    test_color_duplicate_third_vs_second();
     test_error_priority();
+    test_validate_integrity_priority();
     test_position_not_validated();
     test_integrity();
     test_pending();
     test_buffer_boundary();
     test_overlap();
+    test_overlap_direction_and_adjacent();
     test_result_state_on_failure();
 
     (void)printf("checks=%d failures=%d\n", g_checks, g_failures);
