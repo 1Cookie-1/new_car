@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/NEW_STM/new_car/build_lowil/cmake_install.cmake",
+		"D:/NEW_STM/new_car/build_lowil/cmake/stm32cubemx/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

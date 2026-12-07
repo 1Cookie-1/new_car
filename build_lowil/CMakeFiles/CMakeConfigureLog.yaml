@@ -1,0 +1,2582 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineSystem.cmake:215 (message)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      The target system is: Generic -  - arm
+      The host system is: Windows - 10.0.26300 - AMD64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeMinGWFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "mingw32-make.exe"
+    candidate_directories:
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+      - "/REGISTRY-NOTFOUND/bin/"
+      - "c:/MinGW/bin/"
+      - "/MinGW/bin/"
+      - "/REGISTRY-NOTFOUND/MinGW/bin/"
+    searched_directories:
+      - "C:/Windows/System32/mingw32-make.exe.com"
+      - "C:/Windows/System32/mingw32-make.exe"
+      - "C:/Windows/mingw32-make.exe.com"
+      - "C:/Windows/mingw32-make.exe"
+      - "C:/Windows/System32/wbem/mingw32-make.exe.com"
+      - "C:/Windows/System32/wbem/mingw32-make.exe"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/mingw32-make.exe.com"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/mingw32-make.exe"
+      - "C:/Windows/System32/OpenSSH/mingw32-make.exe.com"
+      - "C:/Windows/System32/OpenSSH/mingw32-make.exe"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/mingw32-make.exe.com"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/mingw32-make.exe"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/mingw32-make.exe.com"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/mingw32-make.exe"
+      - "C:/Program Files/dotnet/mingw32-make.exe.com"
+      - "C:/Program Files/dotnet/mingw32-make.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/mingw32-make.exe.com"
+      - "D:/gccmeizhaole/ucrt64/bin/mingw32-make.exe"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/mingw32-make.exe.com"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/mingw32-make.exe"
+      - "D:/EDA_install/lceda-pro/mingw32-make.exe.com"
+      - "D:/EDA_install/lceda-pro/mingw32-make.exe"
+      - "D:/gggggit/Git/cmd/mingw32-make.exe.com"
+      - "D:/gggggit/Git/cmd/mingw32-make.exe"
+      - "D:/node/mingw32-make.exe.com"
+      - "D:/node/mingw32-make.exe"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/mingw32-make.exe.com"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/mingw32-make.exe"
+      - "D:/syq/py/Scripts/mingw32-make.exe.com"
+      - "D:/syq/py/Scripts/mingw32-make.exe"
+      - "D:/syq/py/mingw32-make.exe.com"
+      - "D:/syq/py/mingw32-make.exe"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/mingw32-make.exe.com"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/mingw32-make.exe"
+      - "C:/Users/asus/AppData/Local/Python/bin/mingw32-make.exe.com"
+      - "C:/Users/asus/AppData/Local/Python/bin/mingw32-make.exe"
+      - "D:/pycharm/PyCharm 2026.3/bin/mingw32-make.exe.com"
+      - "D:/pycharm/PyCharm 2026.3/bin/mingw32-make.exe"
+      - "D:/c/Microsoft VS Code/bin/mingw32-make.exe.com"
+      - "D:/c/Microsoft VS Code/bin/mingw32-make.exe"
+      - "D:/c/w64devkit/bin/mingw32-make.exe.com"
+    found: "D:/c/w64devkit/bin/mingw32-make.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompiler.cmake:115 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:67 (_cmake_find_compiler_path)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_C_COMPILER_WITH_PATH"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc"
+    candidate_directories:
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "C:/Windows/System32/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/arm-none-eabi-gcc"
+      - "C:/Windows/arm-none-eabi-gcc.com"
+      - "C:/Windows/arm-none-eabi-gcc.exe"
+      - "C:/Windows/arm-none-eabi-gcc"
+      - "C:/Windows/System32/wbem/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/wbem/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/wbem/arm-none-eabi-gcc"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-gcc"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-gcc"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-gcc.com"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-gcc.exe"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-gcc"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-gcc.com"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-gcc.exe"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-gcc"
+      - "C:/Program Files/dotnet/arm-none-eabi-gcc.com"
+      - "C:/Program Files/dotnet/arm-none-eabi-gcc.exe"
+      - "C:/Program Files/dotnet/arm-none-eabi-gcc"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:541 (find_file)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:583 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:122 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCCompilerId.c.in"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/"
+    found: "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeCCompilerId.c.in"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:122 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" failed.
+      Compiler: D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc.exe 
+      Build flags: -mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage
+      Id flags:  
+      
+      The output was:
+      1
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-exit.o): in function `exit':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/stdlib/exit.c:65:(.text+0x14): undefined reference to `_exit'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_exit): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-exit.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/stdlib/exit.c:65:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-closer.o): in function `_close_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/closer.c:47:(.text+0xc): undefined reference to `_close'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_close): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-closer.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/closer.c:47:(.text+0xc): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-lseekr.o): in function `_lseek_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/lseekr.c:49:(.text+0x14): undefined reference to `_lseek'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_lseek): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-lseekr.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/lseekr.c:49:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-readr.o): in function `_read_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/readr.c:49:(.text+0x14): undefined reference to `_read'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_read): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-readr.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/readr.c:49:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-writer.o): in function `_write_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/writer.c:49:(.text+0x14): undefined reference to `_write'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_write): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-writer.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/writer.c:49:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-sbrkr.o): in function `_sbrk_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/sbrkr.c:51:(.text+0xc): undefined reference to `_sbrk'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_sbrk): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-sbrkr.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/sbrkr.c:51:(.text+0xc): dangerous relocation: unsupported relocation
+      collect2.exe: error: ld returned 1 exit status
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:541 (find_file)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:583 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:122 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCCompilerId.c.in"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/"
+    found: "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeCCompilerId.c.in"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:122 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+      Compiler: D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc.exe 
+      Build flags: -mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage
+      Id flags: -c 
+      
+      The output was:
+      0
+      
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CMakeCCompilerId.o"
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CMakeCCompilerId.su"
+      
+      The C compiler identification is GNU, found in:
+        D:/NEW_STM/new_car/build_lowil/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.o
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:37 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:57 (__resolve_tool_path)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "_CMAKE_TOOL_WITH_PATH"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-g++"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_AR"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-ar"
+      - "ar"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-ar.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-ar.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_RANLIB"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-ranlib"
+      - "ranlib"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-ranlib.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-ranlib.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_STRIP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-strip"
+      - "strip"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-strip.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-strip.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_NM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-nm"
+      - "nm"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-nm.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-nm.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJDUMP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-objdump"
+      - "objdump"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-objdump.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-objdump.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_READELF"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-readelf"
+      - "readelf"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-readelf.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-readelf.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_DLLTOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-dlltool"
+      - "dlltool"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-dlltool.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-dlltool.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-dlltool"
+      - "C:/Windows/System32/arm-none-eabi-dlltool.com"
+      - "C:/Windows/System32/arm-none-eabi-dlltool.exe"
+      - "C:/Windows/System32/arm-none-eabi-dlltool"
+      - "C:/Windows/arm-none-eabi-dlltool.com"
+      - "C:/Windows/arm-none-eabi-dlltool.exe"
+      - "C:/Windows/arm-none-eabi-dlltool"
+      - "C:/Windows/System32/wbem/arm-none-eabi-dlltool.com"
+      - "C:/Windows/System32/wbem/arm-none-eabi-dlltool.exe"
+      - "C:/Windows/System32/wbem/arm-none-eabi-dlltool"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-dlltool.com"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-dlltool.exe"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-dlltool"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-dlltool.com"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-dlltool.exe"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-dlltool"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-dlltool.com"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-dlltool.exe"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-dlltool"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-dlltool.com"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-dlltool.exe"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-dlltool"
+      - "C:/Program Files/dotnet/arm-none-eabi-dlltool.com"
+      - "C:/Program Files/dotnet/arm-none-eabi-dlltool.exe"
+      - "C:/Program Files/dotnet/arm-none-eabi-dlltool"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/arm-none-eabi-dlltool.com"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/arm-none-eabi-dlltool.exe"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/arm-none-eabi-dlltool"
+      - "D:/EDA_install/lceda-pro/arm-none-eabi-dlltool.com"
+      - "D:/EDA_install/lceda-pro/arm-none-eabi-dlltool.exe"
+      - "D:/EDA_install/lceda-pro/arm-none-eabi-dlltool"
+      - "D:/gggggit/Git/cmd/arm-none-eabi-dlltool.com"
+      - "D:/gggggit/Git/cmd/arm-none-eabi-dlltool.exe"
+      - "D:/gggggit/Git/cmd/arm-none-eabi-dlltool"
+      - "D:/node/arm-none-eabi-dlltool.com"
+      - "D:/node/arm-none-eabi-dlltool.exe"
+      - "D:/node/arm-none-eabi-dlltool"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/arm-none-eabi-dlltool.com"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/arm-none-eabi-dlltool.exe"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/arm-none-eabi-dlltool"
+      - "D:/syq/py/Scripts/arm-none-eabi-dlltool.com"
+      - "D:/syq/py/Scripts/arm-none-eabi-dlltool.exe"
+      - "D:/syq/py/Scripts/arm-none-eabi-dlltool"
+      - "D:/syq/py/arm-none-eabi-dlltool.com"
+      - "D:/syq/py/arm-none-eabi-dlltool.exe"
+      - "D:/syq/py/arm-none-eabi-dlltool"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/arm-none-eabi-dlltool.com"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/arm-none-eabi-dlltool.exe"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/arm-none-eabi-dlltool"
+      - "C:/Users/asus/AppData/Local/Python/bin/arm-none-eabi-dlltool.com"
+      - "C:/Users/asus/AppData/Local/Python/bin/arm-none-eabi-dlltool.exe"
+      - "C:/Users/asus/AppData/Local/Python/bin/arm-none-eabi-dlltool"
+      - "D:/pycharm/PyCharm 2026.3/bin/arm-none-eabi-dlltool.com"
+      - "D:/pycharm/PyCharm 2026.3/bin/arm-none-eabi-dlltool.exe"
+      - "D:/pycharm/PyCharm 2026.3/bin/arm-none-eabi-dlltool"
+      - "D:/c/Microsoft VS Code/bin/arm-none-eabi-dlltool.com"
+      - "D:/c/Microsoft VS Code/bin/arm-none-eabi-dlltool.exe"
+      - "D:/c/Microsoft VS Code/bin/arm-none-eabi-dlltool"
+      - "D:/c/w64devkit/bin/arm-none-eabi-dlltool.com"
+      - "D:/c/w64devkit/bin/arm-none-eabi-dlltool.exe"
+      - "D:/c/w64devkit/bin/arm-none-eabi-dlltool"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/arm-none-eabi-dlltool.com"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/arm-none-eabi-dlltool.exe"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/arm-none-eabi-dlltool"
+      - "C:/Users/asus/AppData/Roaming/npm/arm-none-eabi-dlltool.com"
+      - "C:/Users/asus/AppData/Roaming/npm/arm-none-eabi-dlltool.exe"
+      - "C:/Users/asus/AppData/Roaming/npm/arm-none-eabi-dlltool"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/arm-none-eabi-dlltool.com"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/arm-none-eabi-dlltool.exe"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/arm-none-eabi-dlltool"
+      - "D:/gccmeizhaole/ucrt64/bin/dlltool.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/dlltool.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_ADDR2LINE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-addr2line"
+      - "addr2line"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-addr2line.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-addr2line.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:201 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_TAPI"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-tapi"
+      - "tapi"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-tapi.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-tapi.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-tapi"
+      - "C:/Windows/System32/arm-none-eabi-tapi.com"
+      - "C:/Windows/System32/arm-none-eabi-tapi.exe"
+      - "C:/Windows/System32/arm-none-eabi-tapi"
+      - "C:/Windows/arm-none-eabi-tapi.com"
+      - "C:/Windows/arm-none-eabi-tapi.exe"
+      - "C:/Windows/arm-none-eabi-tapi"
+      - "C:/Windows/System32/wbem/arm-none-eabi-tapi.com"
+      - "C:/Windows/System32/wbem/arm-none-eabi-tapi.exe"
+      - "C:/Windows/System32/wbem/arm-none-eabi-tapi"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-tapi.com"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-tapi.exe"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-tapi"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-tapi.com"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-tapi.exe"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-tapi"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-tapi.com"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-tapi.exe"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-tapi"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-tapi.com"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-tapi.exe"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-tapi"
+      - "C:/Program Files/dotnet/arm-none-eabi-tapi.com"
+      - "C:/Program Files/dotnet/arm-none-eabi-tapi.exe"
+      - "C:/Program Files/dotnet/arm-none-eabi-tapi"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/arm-none-eabi-tapi.com"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/arm-none-eabi-tapi.exe"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/arm-none-eabi-tapi"
+      - "D:/EDA_install/lceda-pro/arm-none-eabi-tapi.com"
+      - "D:/EDA_install/lceda-pro/arm-none-eabi-tapi.exe"
+      - "D:/EDA_install/lceda-pro/arm-none-eabi-tapi"
+      - "D:/gggggit/Git/cmd/arm-none-eabi-tapi.com"
+      - "D:/gggggit/Git/cmd/arm-none-eabi-tapi.exe"
+      - "D:/gggggit/Git/cmd/arm-none-eabi-tapi"
+      - "D:/node/arm-none-eabi-tapi.com"
+      - "D:/node/arm-none-eabi-tapi.exe"
+      - "D:/node/arm-none-eabi-tapi"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/arm-none-eabi-tapi.com"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/arm-none-eabi-tapi.exe"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/arm-none-eabi-tapi"
+      - "D:/syq/py/Scripts/arm-none-eabi-tapi.com"
+      - "D:/syq/py/Scripts/arm-none-eabi-tapi.exe"
+      - "D:/syq/py/Scripts/arm-none-eabi-tapi"
+      - "D:/syq/py/arm-none-eabi-tapi.com"
+      - "D:/syq/py/arm-none-eabi-tapi.exe"
+      - "D:/syq/py/arm-none-eabi-tapi"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/arm-none-eabi-tapi.com"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/arm-none-eabi-tapi.exe"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/arm-none-eabi-tapi"
+      - "C:/Users/asus/AppData/Local/Python/bin/arm-none-eabi-tapi.com"
+      - "C:/Users/asus/AppData/Local/Python/bin/arm-none-eabi-tapi.exe"
+      - "C:/Users/asus/AppData/Local/Python/bin/arm-none-eabi-tapi"
+      - "D:/pycharm/PyCharm 2026.3/bin/arm-none-eabi-tapi.com"
+      - "D:/pycharm/PyCharm 2026.3/bin/arm-none-eabi-tapi.exe"
+      - "D:/pycharm/PyCharm 2026.3/bin/arm-none-eabi-tapi"
+      - "D:/c/Microsoft VS Code/bin/arm-none-eabi-tapi.com"
+      - "D:/c/Microsoft VS Code/bin/arm-none-eabi-tapi.exe"
+      - "D:/c/Microsoft VS Code/bin/arm-none-eabi-tapi"
+      - "D:/c/w64devkit/bin/arm-none-eabi-tapi.com"
+      - "D:/c/w64devkit/bin/arm-none-eabi-tapi.exe"
+      - "D:/c/w64devkit/bin/arm-none-eabi-tapi"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/arm-none-eabi-tapi.com"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/arm-none-eabi-tapi.exe"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/arm-none-eabi-tapi"
+      - "C:/Users/asus/AppData/Roaming/npm/arm-none-eabi-tapi.com"
+      - "C:/Users/asus/AppData/Roaming/npm/arm-none-eabi-tapi.exe"
+      - "C:/Users/asus/AppData/Roaming/npm/arm-none-eabi-tapi"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/arm-none-eabi-tapi.com"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/arm-none-eabi-tapi.exe"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/arm-none-eabi-tapi"
+      - "D:/gccmeizhaole/ucrt64/bin/tapi.com"
+      - "D:/gccmeizhaole/ucrt64/bin/tapi.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/tapi"
+      - "C:/Windows/System32/tapi.com"
+      - "C:/Windows/System32/tapi.exe"
+      - "C:/Windows/System32/tapi"
+      - "C:/Windows/tapi.com"
+      - "C:/Windows/tapi.exe"
+      - "C:/Windows/tapi"
+      - "C:/Windows/System32/wbem/tapi.com"
+      - "C:/Windows/System32/wbem/tapi.exe"
+      - "C:/Windows/System32/wbem/tapi"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/tapi.com"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/tapi.exe"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/tapi"
+      - "C:/Windows/System32/OpenSSH/tapi.com"
+      - "C:/Windows/System32/OpenSSH/tapi.exe"
+      - "C:/Windows/System32/OpenSSH/tapi"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/tapi.com"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/tapi.exe"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/tapi"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/tapi.com"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/tapi.exe"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/tapi"
+      - "C:/Program Files/dotnet/tapi.com"
+      - "C:/Program Files/dotnet/tapi.exe"
+      - "C:/Program Files/dotnet/tapi"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/tapi.com"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/tapi.exe"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/tapi"
+      - "D:/EDA_install/lceda-pro/tapi.com"
+      - "D:/EDA_install/lceda-pro/tapi.exe"
+      - "D:/EDA_install/lceda-pro/tapi"
+      - "D:/gggggit/Git/cmd/tapi.com"
+      - "D:/gggggit/Git/cmd/tapi.exe"
+      - "D:/gggggit/Git/cmd/tapi"
+      - "D:/node/tapi.com"
+      - "D:/node/tapi.exe"
+      - "D:/node/tapi"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/tapi.com"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/tapi.exe"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/tapi"
+      - "D:/syq/py/Scripts/tapi.com"
+      - "D:/syq/py/Scripts/tapi.exe"
+      - "D:/syq/py/Scripts/tapi"
+      - "D:/syq/py/tapi.com"
+      - "D:/syq/py/tapi.exe"
+      - "D:/syq/py/tapi"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/tapi.com"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/tapi.exe"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/tapi"
+      - "C:/Users/asus/AppData/Local/Python/bin/tapi.com"
+      - "C:/Users/asus/AppData/Local/Python/bin/tapi.exe"
+      - "C:/Users/asus/AppData/Local/Python/bin/tapi"
+      - "D:/pycharm/PyCharm 2026.3/bin/tapi.com"
+      - "D:/pycharm/PyCharm 2026.3/bin/tapi.exe"
+      - "D:/pycharm/PyCharm 2026.3/bin/tapi"
+      - "D:/c/Microsoft VS Code/bin/tapi.com"
+      - "D:/c/Microsoft VS Code/bin/tapi.exe"
+      - "D:/c/Microsoft VS Code/bin/tapi"
+      - "D:/c/w64devkit/bin/tapi.com"
+      - "D:/c/w64devkit/bin/tapi.exe"
+      - "D:/c/w64devkit/bin/tapi"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/tapi.com"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/tapi.exe"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/tapi"
+      - "C:/Users/asus/AppData/Roaming/npm/tapi.com"
+      - "C:/Users/asus/AppData/Roaming/npm/tapi.exe"
+      - "C:/Users/asus/AppData/Roaming/npm/tapi"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/tapi.com"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/tapi.exe"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/tapi"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:18 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:202 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_C_COMPILER_AR"
+    description: "A wrapper around 'ar' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc-ar-16.2"
+      - "arm-none-eabi-gcc-ar-16"
+      - "arm-none-eabi-gcc-ar16"
+      - "arm-none-eabi-gcc-ar"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.2.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.2.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.2"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:33 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCCompiler.cmake:202 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_C_COMPILER_RANLIB"
+    description: "A wrapper around 'ranlib' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc-ranlib-16.2"
+      - "arm-none-eabi-gcc-ranlib-16"
+      - "arm-none-eabi-gcc-ranlib16"
+      - "arm-none-eabi-gcc-ranlib"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.2.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.2.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.2"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompiler.cmake:115 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:71 (_cmake_find_compiler_path)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_WITH_PATH"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-g++"
+    candidate_directories:
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "C:/Windows/System32/arm-none-eabi-g++.com"
+      - "C:/Windows/System32/arm-none-eabi-g++.exe"
+      - "C:/Windows/System32/arm-none-eabi-g++"
+      - "C:/Windows/arm-none-eabi-g++.com"
+      - "C:/Windows/arm-none-eabi-g++.exe"
+      - "C:/Windows/arm-none-eabi-g++"
+      - "C:/Windows/System32/wbem/arm-none-eabi-g++.com"
+      - "C:/Windows/System32/wbem/arm-none-eabi-g++.exe"
+      - "C:/Windows/System32/wbem/arm-none-eabi-g++"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-g++.com"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-g++.exe"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-g++"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-g++.com"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-g++.exe"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-g++"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-g++.com"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-g++.exe"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-g++"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-g++.com"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-g++.exe"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-g++"
+      - "C:/Program Files/dotnet/arm-none-eabi-g++.com"
+      - "C:/Program Files/dotnet/arm-none-eabi-g++.exe"
+      - "C:/Program Files/dotnet/arm-none-eabi-g++"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:541 (find_file)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:583 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/"
+    found: "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" failed.
+      Compiler: D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe 
+      Build flags: -mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-fno-rtti;-fno-exceptions;-fno-threadsafe-statics
+      Id flags:  
+      
+      The output was:
+      1
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-exit.o): in function `exit':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/stdlib/exit.c:65:(.text+0x14): undefined reference to `_exit'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_exit): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-exit.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/stdlib/exit.c:65:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-closer.o): in function `_close_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/closer.c:47:(.text+0xc): undefined reference to `_close'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_close): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-closer.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/closer.c:47:(.text+0xc): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-lseekr.o): in function `_lseek_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/lseekr.c:49:(.text+0x14): undefined reference to `_lseek'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_lseek): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-lseekr.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/lseekr.c:49:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-readr.o): in function `_read_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/readr.c:49:(.text+0x14): undefined reference to `_read'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_read): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-readr.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/readr.c:49:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-writer.o): in function `_write_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/writer.c:49:(.text+0x14): undefined reference to `_write'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_write): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-writer.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/writer.c:49:(.text+0x14): dangerous relocation: unsupported relocation
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-sbrkr.o): in function `_sbrk_r':
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/sbrkr.c:51:(.text+0xc): undefined reference to `_sbrk'
+      D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/ld.exe: (_sbrk): Unknown destination type (ARM/Thumb) in D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\\libc.a(libc_a-sbrkr.o)
+      D:/W/B/src/newlib-4.6.0.20260123/newlib/libc/reent/sbrkr.c:51:(.text+0xc): dangerous relocation: unsupported relocation
+      collect2.exe: error: ld returned 1 exit status
+      
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:541 (find_file)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:583 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/"
+    found: "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe 
+      Build flags: -mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-mfloat-abi=hard;-Wall;-fdata-sections;-ffunction-sections;-fstack-usage;-fno-rtti;-fno-exceptions;-fno-threadsafe-statics
+      Id flags: -c 
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.o"
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.su"
+      
+      The CXX compiler identification is GNU, found in:
+        D:/NEW_STM/new_car/build_lowil/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.o
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:18 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:208 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_AR"
+    description: "A wrapper around 'ar' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc-ar-16.2"
+      - "arm-none-eabi-gcc-ar-16"
+      - "arm-none-eabi-gcc-ar16"
+      - "arm-none-eabi-gcc-ar"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.2.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.2.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.2"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:33 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:208 (include)"
+      - "CMakeLists.txt:28 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_RANLIB"
+    description: "A wrapper around 'ranlib' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc-ranlib-16.2"
+      - "arm-none-eabi-gcc-ranlib-16"
+      - "arm-none-eabi-gcc-ranlib16"
+      - "arm-none-eabi-gcc-ranlib"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.2.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.2.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.2"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib16.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib16.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib16"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:123 (try_compile)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    checks:
+      - "Detecting C compiler ABI info"
+    directories:
+      source: "D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89"
+      binary: "D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89"
+    cmakeVariables:
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_C_FLAGS: " -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage"
+      CMAKE_C_FLAGS_DEBUG: "-O0 -g3"
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -T \"D:/NEW_STM/new_car/VGT6/STM32F407XX_FLASH.ld\" --specs=nano.specs -Wl,-Map=VGT6.map -Wl,--gc-sections -Wl,--print-memory-usage"
+    buildResult:
+      variable: "CMAKE_C_ABI_COMPILED"
+      cached: false
+      stdout: |
+        Change Dir: 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89'
+        
+        Run Build Command(s): D:/gccmeizhaole/ucrt64/bin/cmake.exe -E env VERBOSE=1 D:/c/w64devkit/bin/mingw32-make.exe -f Makefile cmTC_9ff2d/fast
+        make  -f CMakeFiles\\cmTC_9ff2d.dir\\build.make CMakeFiles/cmTC_9ff2d.dir/build
+        make[1]: Entering directory 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89'
+        Building C object CMakeFiles/cmTC_9ff2d.dir/CMakeCCompilerABI.c.obj
+        D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-gcc.exe   -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage  -std=gnu11   -v -o CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj -c D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCCompilerABI.c
+        Using built-in specs.
+        COLLECT_GCC=D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-gcc.exe
+        Target: arm-none-eabi
+        Configured with: ../gcc-16.2.0/configure --prefix=/ucrt64 --target=arm-none-eabi --with-native-system-header-dir=/ucrt64/include --libexecdir=/ucrt64/lib --enable-languages=c,c++ --enable-plugins --disable-decimal-float --disable-libffi --disable-libgomp --disable-libmudflap --disable-libquadmath --disable-libssp --disable-libstdcxx-pch --disable-nls --disable-shared --disable-threads --disable-tls --disable-libada --with-gnu-as --with-gnu-ld --with-system-zlib --with-newlib --with-headers=/ucrt64/arm-none-eabi/include --with-python-dir=share/gcc-arm-none-eabi --with-gmp --with-mpfr --with-mpc --with-isl --with-libelf --enable-gnu-indirect_function --with-multilib-list=rmprofile --with-host-libstdcxx='-static-libgcc -Wl,-Bstatic,-lstdc++,-Bdynamic -lm' --enable-linker-plugin-flags='LDFLAGS=-static-libstdc++\\ -static-libgcc\\ \\ -Wl,--stack,12582912' LDFLAGS=' -Wl,--disable-dynamicbase'
+        Thread model: single
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 16.2.0 (GCC) 
+        COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_9ff2d.dir\\'
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/cc1.exe -quiet -v -imultilib thumb/v7e-m+fp/hard -iprefix D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/ -D__USES_INITFINI__ D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles\\cmTC_9ff2d.dir\\ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp -march=armv7e-m+fp -Wall -std=gnu11 -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -o C:\\Users\\asus\\AppData\\Local\\Temp\\dsh-RRlt4x\\ccwiDgm4.s
+        GNU C11 (GCC) version 16.2.0 (arm-none-eabi)
+        	compiled by GNU C version 16.2.0, GMP version 6.3.0, MPFR version 4.2.2, MPC version 1.4.1, isl version isl-0.28-GMP
+        
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring nonexistent directory "D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/sys-include"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/include"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/include-fixed"
+        ignoring nonexistent directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/sys-include"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include-fixed
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include
+        End of search list.
+        Compiler executable checksum: 7d2a5950bf2362ef3433a919b3f0eb53
+        COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_9ff2d.dir\\'
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/as.exe -v -march=armv7e-m+fp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv4-sp-d16 -mfpu=fpv4-sp-d16 -meabi=5 -o CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj C:\\Users\\asus\\AppData\\Local\\Temp\\dsh-RRlt4x\\ccwiDgm4.s
+        GNU assembler version 2.47 (arm-none-eabi) using BFD version (GNU Binutils) 2.47.20260726
+        COMPILER_PATH=D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/
+        LIBRARY_PATH=D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/thumb/v7e-m+fp/hard/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/
+        COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.'
+        Linking C static library libcmTC_9ff2d.a
+        D:\\gccmeizhaole\\ucrt64\\bin\\cmake.exe -P CMakeFiles\\cmTC_9ff2d.dir\\cmake_clean_target.cmake
+        D:\\gccmeizhaole\\ucrt64\\bin\\cmake.exe -E cmake_link_script CMakeFiles\\cmTC_9ff2d.dir\\link.txt --verbose=1
+        D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-ar.exe qc libcmTC_9ff2d.a CMakeFiles/cmTC_9ff2d.dir/CMakeCCompilerABI.c.obj
+        D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-ranlib.exe libcmTC_9ff2d.a
+        make[1]: Leaving directory 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:255 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Parsed C implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include]
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include-fixed]
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include]
+        end of search list found
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include] ==> [D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include]
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include-fixed] ==> [D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include-fixed]
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include] ==> [D:/gccmeizhaole/ucrt64/arm-none-eabi/include]
+        implicit include dirs: [D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include;D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include-fixed;D:/gccmeizhaole/ucrt64/arm-none-eabi/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:291 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Parsed C implicit link information:
+        link line regex: [^( *|.*[/\\])(arm-none-eabi-g\\+\\+\\.exe|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)(\\.exe)?"?( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(arm-none-eabi-g\\+\\+\\.exe|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
+        ignore line: [Change Dir: 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89']
+        ignore line: []
+        ignore line: [Run Build Command(s): D:/gccmeizhaole/ucrt64/bin/cmake.exe -E env VERBOSE=1 D:/c/w64devkit/bin/mingw32-make.exe -f Makefile cmTC_9ff2d/fast]
+        ignore line: [make  -f CMakeFiles\\cmTC_9ff2d.dir\\build.make CMakeFiles/cmTC_9ff2d.dir/build]
+        ignore line: [make[1]: Entering directory 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89']
+        ignore line: [Building C object CMakeFiles/cmTC_9ff2d.dir/CMakeCCompilerABI.c.obj]
+        ignore line: [D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-gcc.exe   -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage  -std=gnu11   -v -o CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj -c D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCCompilerABI.c]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-gcc.exe]
+        ignore line: [Target: arm-none-eabi]
+        ignore line: [Configured with: ../gcc-16.2.0/configure --prefix=/ucrt64 --target=arm-none-eabi --with-native-system-header-dir=/ucrt64/include --libexecdir=/ucrt64/lib --enable-languages=c,c++ --enable-plugins --disable-decimal-float --disable-libffi --disable-libgomp --disable-libmudflap --disable-libquadmath --disable-libssp --disable-libstdcxx-pch --disable-nls --disable-shared --disable-threads --disable-tls --disable-libada --with-gnu-as --with-gnu-ld --with-system-zlib --with-newlib --with-headers=/ucrt64/arm-none-eabi/include --with-python-dir=share/gcc-arm-none-eabi --with-gmp --with-mpfr --with-mpc --with-isl --with-libelf --enable-gnu-indirect_function --with-multilib-list=rmprofile --with-host-libstdcxx='-static-libgcc -Wl,-Bstatic,-lstdc++,-Bdynamic -lm' --enable-linker-plugin-flags='LDFLAGS=-static-libstdc++\\ -static-libgcc\\ \\ -Wl,--stack,12582912' LDFLAGS=' -Wl,--disable-dynamicbase']
+        ignore line: [Thread model: single]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 16.2.0 (GCC) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_9ff2d.dir\\']
+        ignore line: [ D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/cc1.exe -quiet -v -imultilib thumb/v7e-m+fp/hard -iprefix D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/ -D__USES_INITFINI__ D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCCompilerABI.c -quiet -dumpdir CMakeFiles\\cmTC_9ff2d.dir\\ -dumpbase CMakeCCompilerABI.c.c -dumpbase-ext .c -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp -march=armv7e-m+fp -Wall -std=gnu11 -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -o C:\\Users\\asus\\AppData\\Local\\Temp\\dsh-RRlt4x\\ccwiDgm4.s]
+        ignore line: [GNU C11 (GCC) version 16.2.0 (arm-none-eabi)]
+        ignore line: [	compiled by GNU C version 16.2.0  GMP version 6.3.0  MPFR version 4.2.2  MPC version 1.4.1  isl version isl-0.28-GMP]
+        ignore line: []
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring nonexistent directory "D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/sys-include"]
+        ignore line: [ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/include"]
+        ignore line: [ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/include-fixed"]
+        ignore line: [ignoring nonexistent directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/sys-include"]
+        ignore line: [ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include]
+        ignore line: [ D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include-fixed]
+        ignore line: [ D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include]
+        ignore line: [End of search list.]
+        ignore line: [Compiler executable checksum: 7d2a5950bf2362ef3433a919b3f0eb53]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_9ff2d.dir\\']
+        ignore line: [ D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/as.exe -v -march=armv7e-m+fp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv4-sp-d16 -mfpu=fpv4-sp-d16 -meabi=5 -o CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj C:\\Users\\asus\\AppData\\Local\\Temp\\dsh-RRlt4x\\ccwiDgm4.s]
+        ignore line: [GNU assembler version 2.47 (arm-none-eabi) using BFD version (GNU Binutils) 2.47.20260726]
+        ignore line: [COMPILER_PATH=D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/]
+        ignore line: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/]
+        ignore line: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/]
+        ignore line: [LIBRARY_PATH=D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/thumb/v7e-m+fp/hard/]
+        ignore line: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/]
+        ignore line: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/]
+        ignore line: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/]
+        ignore line: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-std=gnu11' '-v' '-o' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_9ff2d.dir\\CMakeCCompilerABI.c.']
+        ignore line: [Linking C static library libcmTC_9ff2d.a]
+        ignore line: [D:\\gccmeizhaole\\ucrt64\\bin\\cmake.exe -P CMakeFiles\\cmTC_9ff2d.dir\\cmake_clean_target.cmake]
+        ignore line: [D:\\gccmeizhaole\\ucrt64\\bin\\cmake.exe -E cmake_link_script CMakeFiles\\cmTC_9ff2d.dir\\link.txt --verbose=1]
+        ignore line: [D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-ar.exe qc libcmTC_9ff2d.a CMakeFiles/cmTC_9ff2d.dir/CMakeCCompilerABI.c.obj]
+        ignore line: [D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-ranlib.exe libcmTC_9ff2d.a]
+        ignore line: [make[1]: Leaving directory 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-4ufv89']
+        ignore line: []
+        ignore line: []
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:123 (try_compile)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-8yczeq"
+      binary: "D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-8yczeq"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: " -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics"
+      CMAKE_CXX_FLAGS_DEBUG: "-O0 -g3"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -T \"D:/NEW_STM/new_car/VGT6/STM32F407XX_FLASH.ld\" --specs=nano.specs -Wl,-Map=VGT6.map -Wl,--gc-sections -Wl,--print-memory-usage"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: false
+      stdout: |
+        Change Dir: 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-8yczeq'
+        
+        Run Build Command(s): D:/gccmeizhaole/ucrt64/bin/cmake.exe -E env VERBOSE=1 D:/c/w64devkit/bin/mingw32-make.exe -f Makefile cmTC_196e6/fast
+        make  -f CMakeFiles\\cmTC_196e6.dir\\build.make CMakeFiles/cmTC_196e6.dir/build
+        make[1]: Entering directory 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-8yczeq'
+        Building CXX object CMakeFiles/cmTC_196e6.dir/CMakeCXXCompilerABI.cpp.obj
+        D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-g++.exe   -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics    -v -o CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj -c D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCXXCompilerABI.cpp
+        Using built-in specs.
+        COLLECT_GCC=D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-g++.exe
+        Target: arm-none-eabi
+        Configured with: ../gcc-16.2.0/configure --prefix=/ucrt64 --target=arm-none-eabi --with-native-system-header-dir=/ucrt64/include --libexecdir=/ucrt64/lib --enable-languages=c,c++ --enable-plugins --disable-decimal-float --disable-libffi --disable-libgomp --disable-libmudflap --disable-libquadmath --disable-libssp --disable-libstdcxx-pch --disable-nls --disable-shared --disable-threads --disable-tls --disable-libada --with-gnu-as --with-gnu-ld --with-system-zlib --with-newlib --with-headers=/ucrt64/arm-none-eabi/include --with-python-dir=share/gcc-arm-none-eabi --with-gmp --with-mpfr --with-mpc --with-isl --with-libelf --enable-gnu-indirect_function --with-multilib-list=rmprofile --with-host-libstdcxx='-static-libgcc -Wl,-Bstatic,-lstdc++,-Bdynamic -lm' --enable-linker-plugin-flags='LDFLAGS=-static-libstdc++\\ -static-libgcc\\ \\ -Wl,--stack,12582912' LDFLAGS=' -Wl,--disable-dynamicbase'
+        Thread model: single
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 16.2.0 (GCC) 
+        COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_196e6.dir\\'
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/cc1plus.exe -quiet -v -imultilib thumb/v7e-m+fp/hard -iprefix D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/ -D__USES_INITFINI__ D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles\\cmTC_196e6.dir\\ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -mlibarch=armv7e-m+fp -march=armv7e-m+fp -Wall -version -fstack-usage -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics -o C:\\Users\\asus\\AppData\\Local\\Temp\\dsh-RRlt4x\\ccSe0xGr.s
+        GNU C++20 (GCC) version 16.2.0 (arm-none-eabi)
+        	compiled by GNU C version 16.2.0, GMP version 6.3.0, MPFR version 4.2.2, MPC version 1.4.1, isl version isl-0.28-GMP
+        
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring nonexistent directory "D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/sys-include"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/arm-none-eabi/thumb/v7e-m+fp/hard"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/backward"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/include"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/include-fixed"
+        ignoring nonexistent directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/sys-include"
+        ignoring duplicate directory "D:/gccmeizhaole/ucrt64/lib/gcc/../../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/arm-none-eabi/thumb/v7e-m+fp/hard
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/backward
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include-fixed
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include
+        End of search list.
+        Compiler executable checksum: b08897ad60ad1a92655a0caa34cd93c0
+        COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_196e6.dir\\'
+         D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/as.exe -v -march=armv7e-m+fp -mfloat-abi=hard -mfloat-abi=hard -mfpu=fpv4-sp-d16 -mfpu=fpv4-sp-d16 -meabi=5 -o CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj C:\\Users\\asus\\AppData\\Local\\Temp\\dsh-RRlt4x\\ccSe0xGr.s
+        GNU assembler version 2.47 (arm-none-eabi) using BFD version (GNU Binutils) 2.47.20260726
+        COMPILER_PATH=D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/bin/
+        LIBRARY_PATH=D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/thumb/v7e-m+fp/hard/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/;D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/lib/
+        COLLECT_GCC_OPTIONS='-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-fstack-usage' '-mcpu=cortex-m4' '-mfpu=fpv4-sp-d16' '-mfloat-abi=hard' '-Wall' '-fdata-sections' '-ffunction-sections' '-fstack-usage' '-fno-rtti' '-fno-exceptions' '-fno-threadsafe-statics' '-v' '-o' 'CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj' '-c' '-mthumb' '-mlibarch=armv7e-m+fp' '-march=armv7e-m+fp' '-dumpdir' 'CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.'
+        Linking CXX static library libcmTC_196e6.a
+        D:\\gccmeizhaole\\ucrt64\\bin\\cmake.exe -P CMakeFiles\\cmTC_196e6.dir\\cmake_clean_target.cmake
+        D:\\gccmeizhaole\\ucrt64\\bin\\cmake.exe -E cmake_link_script CMakeFiles\\cmTC_196e6.dir\\link.txt --verbose=1
+        D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-ar.exe qc libcmTC_196e6.a CMakeFiles/cmTC_196e6.dir/CMakeCXXCompilerABI.cpp.obj
+        D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-ranlib.exe libcmTC_196e6.a
+        make[1]: Leaving directory 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-8yczeq'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:255 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0]
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/arm-none-eabi/thumb/v7e-m+fp/hard]
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/backward]
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include]
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include-fixed]
+          add: [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include]
+        end of search list found
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0] ==> [D:/gccmeizhaole/ucrt64/arm-none-eabi/include/c++/16.2.0]
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/arm-none-eabi/thumb/v7e-m+fp/hard] ==> [D:/gccmeizhaole/ucrt64/arm-none-eabi/include/c++/16.2.0/arm-none-eabi/thumb/v7e-m+fp/hard]
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include/c++/16.2.0/backward] ==> [D:/gccmeizhaole/ucrt64/arm-none-eabi/include/c++/16.2.0/backward]
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include] ==> [D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include]
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/include-fixed] ==> [D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include-fixed]
+        collapse include dir [D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/../../../../arm-none-eabi/include] ==> [D:/gccmeizhaole/ucrt64/arm-none-eabi/include]
+        implicit include dirs: [D:/gccmeizhaole/ucrt64/arm-none-eabi/include/c++/16.2.0;D:/gccmeizhaole/ucrt64/arm-none-eabi/include/c++/16.2.0/arm-none-eabi/thumb/v7e-m+fp/hard;D:/gccmeizhaole/ucrt64/arm-none-eabi/include/c++/16.2.0/backward;D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include;D:/gccmeizhaole/ucrt64/lib/gcc/arm-none-eabi/16.2.0/include-fixed;D:/gccmeizhaole/ucrt64/arm-none-eabi/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:291 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(arm-none-eabi-g\\+\\+\\.exe|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)(\\.exe)?"?( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(arm-none-eabi-g\\+\\+\\.exe|;ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
+        ignore line: [Change Dir: 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-8yczeq']
+        ignore line: []
+        ignore line: [Run Build Command(s): D:/gccmeizhaole/ucrt64/bin/cmake.exe -E env VERBOSE=1 D:/c/w64devkit/bin/mingw32-make.exe -f Makefile cmTC_196e6/fast]
+        ignore line: [make  -f CMakeFiles\\cmTC_196e6.dir\\build.make CMakeFiles/cmTC_196e6.dir/build]
+        ignore line: [make[1]: Entering directory 'D:/NEW_STM/new_car/build_lowil/CMakeFiles/CMakeScratch/TryCompile-8yczeq']
+        ignore line: [Building CXX object CMakeFiles/cmTC_196e6.dir/CMakeCXXCompilerABI.cpp.obj]
+        link line: [D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-g++.exe   -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics    -v -o CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj -c D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCXXCompilerABI.cpp] ==> linker [D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-g++.exe]
+        link line: [D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-g++.exe   -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard  -Wall -fdata-sections -ffunction-sections -fstack-usage -fno-rtti -fno-exceptions -fno-threadsafe-statics    -v -o CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj -c D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCXXCompilerABI.cpp]
+          arg [D:\\gccmeizhaole\\ucrt64\\bin\\arm-none-eabi-g++.exe] ==> ignore
+          arg [-mcpu=cortex-m4] ==> ignore
+          arg [-mfpu=fpv4-sp-d16] ==> ignore
+          arg [-mfloat-abi=hard] ==> ignore
+          arg [-Wall] ==> ignore
+          arg [-fdata-sections] ==> ignore
+          arg [-ffunction-sections] ==> ignore
+          arg [-fstack-usage] ==> ignore
+          arg [-mcpu=cortex-m4] ==> ignore
+          arg [-mfpu=fpv4-sp-d16] ==> ignore
+          arg [-mfloat-abi=hard] ==> ignore
+          arg [-Wall] ==> ignore
+          arg [-fdata-sections] ==> ignore
+          arg [-ffunction-sections] ==> ignore
+          arg [-fstack-usage] ==> ignore
+          arg [-fno-rtti] ==> ignore
+          arg [-fno-exceptions] ==> ignore
+          arg [-fno-threadsafe-statics] ==> ignore
+          arg [-v] ==> ignore
+          arg [-o] ==> ignore, skip following value
+          arg [CMakeFiles\\cmTC_196e6.dir\\CMakeCXXCompilerABI.cpp.obj] ==> skip value of -o
+          arg [-c] ==> ignore
+          arg [D:\\gccmeizhaole\\ucrt64\\share\\cmake\\Modules\\CMakeCXXCompilerABI.cpp] ==> ignore
+        linker tool for 'CXX': D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe 
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Running the CXX compiler's linker: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe" "-v"
+      Using built-in specs.
+      COLLECT_GCC=D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe
+      COLLECT_LTO_WRAPPER=D:/gccmeizhaole/ucrt64/bin/../lib/gcc/arm-none-eabi/16.2.0/lto-wrapper.exe
+      Target: arm-none-eabi
+      Configured with: ../gcc-16.2.0/configure --prefix=/ucrt64 --target=arm-none-eabi --with-native-system-header-dir=/ucrt64/include --libexecdir=/ucrt64/lib --enable-languages=c,c++ --enable-plugins --disable-decimal-float --disable-libffi --disable-libgomp --disable-libmudflap --disable-libquadmath --disable-libssp --disable-libstdcxx-pch --disable-nls --disable-shared --disable-threads --disable-tls --disable-libada --with-gnu-as --with-gnu-ld --with-system-zlib --with-newlib --with-headers=/ucrt64/arm-none-eabi/include --with-python-dir=share/gcc-arm-none-eabi --with-gmp --with-mpfr --with-mpc --with-isl --with-libelf --enable-gnu-indirect_function --with-multilib-list=rmprofile --with-host-libstdcxx='-static-libgcc -Wl,-Bstatic,-lstdc++,-Bdynamic -lm' --enable-linker-plugin-flags='LDFLAGS=-static-libstdc++\\ -static-libgcc\\ \\ -Wl,--stack,12582912' LDFLAGS=' -Wl,--disable-dynamicbase'
+      Thread model: single
+      Supported LTO compression algorithms: zlib zstd
+      gcc version 16.2.0 (GCC)
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Running the CXX compiler's linker: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe" "-V"
+      arm-none-eabi-g++.exe: error: unrecognized command-line option '-V'
+      arm-none-eabi-g++.exe: fatal error: no input files
+      compilation terminated.
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:28 (project)"
+    message: |
+      Running the CXX compiler's linker: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-g++.exe" "--version"
+      arm-none-eabi-g++.exe (GCC) 16.2.0
+      Copyright (C) 2026 Free Software Foundation, Inc.
+      This is free software; see the source for copying conditions.  There is NO
+      warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompiler.cmake:115 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineASMCompiler.cmake:64 (_cmake_find_compiler_path)"
+      - "CMakeLists.txt:32 (enable_language)"
+    mode: "program"
+    variable: "CMAKE_ASM_COMPILER_WITH_PATH"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc"
+    candidate_directories:
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+      - "/bin/"
+    searched_directories:
+      - "C:/Windows/System32/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/arm-none-eabi-gcc"
+      - "C:/Windows/arm-none-eabi-gcc.com"
+      - "C:/Windows/arm-none-eabi-gcc.exe"
+      - "C:/Windows/arm-none-eabi-gcc"
+      - "C:/Windows/System32/wbem/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/wbem/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/wbem/arm-none-eabi-gcc"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/arm-none-eabi-gcc"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-gcc.com"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-gcc.exe"
+      - "C:/Windows/System32/OpenSSH/arm-none-eabi-gcc"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-gcc.com"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-gcc.exe"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/arm-none-eabi-gcc"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-gcc.com"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-gcc.exe"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/arm-none-eabi-gcc"
+      - "C:/Program Files/dotnet/arm-none-eabi-gcc.com"
+      - "C:/Program Files/dotnet/arm-none-eabi-gcc.exe"
+      - "C:/Program Files/dotnet/arm-none-eabi-gcc"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+      CMAKE_INSTALL_PREFIX: "C:/Program Files (x86)/VGT6"
+      CMAKE_SYSTEM_PROGRAM_PATH:
+        - "/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineCompilerId.cmake:1392 (message)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineASMCompiler.cmake:174 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "CMakeLists.txt:32 (enable_language)"
+    message: |
+      Checking whether the ASM compiler is GNU using "--version" matched "(GNU assembler)|(GCC)|(Free Software Foundation)":
+      arm-none-eabi-gcc.exe (GCC) 16.2.0
+      Copyright (C) 2026 Free Software Foundation, Inc.
+      This is free software; see the source for copying conditions.  There is NO
+      warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:18 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineASMCompiler.cmake:271 (include)"
+      - "CMakeLists.txt:32 (enable_language)"
+    mode: "program"
+    variable: "CMAKE_ASM_COMPILER_AR"
+    description: "A wrapper around 'ar' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc-ar-"
+      - "arm-none-eabi-gcc-ar-"
+      - "arm-none-eabi-gcc-ar"
+      - "arm-none-eabi-gcc-ar"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+      - "/bin/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar-"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ar.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+      CMAKE_INSTALL_PREFIX: "C:/Program Files (x86)/VGT6"
+      CMAKE_SYSTEM_PROGRAM_PATH:
+        - "/bin"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:33 (find_program)"
+      - "D:/gccmeizhaole/ucrt64/share/cmake/Modules/CMakeDetermineASMCompiler.cmake:271 (include)"
+      - "CMakeLists.txt:32 (enable_language)"
+    mode: "program"
+    variable: "CMAKE_ASM_COMPILER_RANLIB"
+    description: "A wrapper around 'ranlib' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "arm-none-eabi-gcc-ranlib-"
+      - "arm-none-eabi-gcc-ranlib-"
+      - "arm-none-eabi-gcc-ranlib"
+      - "arm-none-eabi-gcc-ranlib"
+    candidate_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/"
+      - "C:/Windows/System32/"
+      - "C:/Windows/"
+      - "C:/Windows/System32/wbem/"
+      - "C:/Windows/System32/WindowsPowerShell/v1.0/"
+      - "C:/Windows/System32/OpenSSH/"
+      - "C:/Program Files (x86)/NVIDIA Corporation/PhysX/Common/"
+      - "C:/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR/"
+      - "C:/Program Files/dotnet/"
+      - "C:/Program Files (x86)/Windows Kits/8.1/Windows Performance Toolkit/"
+      - "D:/EDA_install/lceda-pro/"
+      - "D:/gggggit/Git/cmd/"
+      - "D:/node/"
+      - "C:/Users/asus/AppData/Local/Programs/DeepSeek Harness/resources/runtime/cli/bin/"
+      - "D:/syq/py/Scripts/"
+      - "D:/syq/py/"
+      - "C:/Users/asus/AppData/Local/Microsoft/WindowsApps/"
+      - "C:/Users/asus/AppData/Local/Python/bin/"
+      - "D:/pycharm/PyCharm 2026.3/bin/"
+      - "D:/c/Microsoft VS Code/bin/"
+      - "D:/c/w64devkit/bin/"
+      - "D:/c/Microsoft VS Code/bin/copilot-shim/"
+      - "C:/Users/asus/AppData/Roaming/npm/"
+      - "C:/Users/asus/AppData/Local/Programs/ClaudeScience/"
+      - "/bin/"
+    searched_directories:
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-.com"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-.exe"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib-"
+      - "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib.com"
+    found: "D:/gccmeizhaole/ucrt64/bin/arm-none-eabi-gcc-ranlib.exe"
+    search_context:
+      ENV{PATH}:
+        - "C:\\Windows\\system32"
+        - "C:\\Windows"
+        - "C:\\Windows\\System32\\Wbem"
+        - "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\"
+        - "C:\\Windows\\System32\\OpenSSH\\"
+        - "C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common"
+        - "C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR"
+        - "C:\\Program Files\\dotnet\\"
+        - "D:\\gccmeizhaole\\ucrt64\\bin"
+        - "C:\\Program Files (x86)\\Windows Kits\\8.1\\Windows Performance Toolkit\\"
+        - "D:\\EDA_install\\lceda-pro"
+        - "D:\\gggggit\\Git\\cmd"
+        - "D:\\node\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin"
+        - "D:\\syq\\py\\Scripts\\"
+        - "D:\\syq\\py\\"
+        - "C:\\Users\\asus\\AppData\\Local\\Microsoft\\WindowsApps"
+        - "C:\\Users\\asus\\AppData\\Local\\Python\\bin"
+        - "D:\\pycharm\\PyCharm 2026.3\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin"
+        - "D:\\c\\w64devkit\\bin"
+        - "D:\\c\\Microsoft VS Code\\bin\\copilot-shim"
+        - "C:\\Users\\asus\\AppData\\Roaming\\npm"
+        - "C:\\Users\\asus\\AppData\\Local\\Programs\\ClaudeScience"
+      CMAKE_INSTALL_PREFIX: "C:/Program Files (x86)/VGT6"
+      CMAKE_SYSTEM_PROGRAM_PATH:
+        - "/bin"
+...
