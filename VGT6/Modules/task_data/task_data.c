@@ -56,6 +56,7 @@ TaskDataStatus TaskData_Build(const TaskCode_ParseResult *parsed, TaskData *td)
     for (i = 0u; i < 3u; ++i) {
         if (TaskColor_FromDigit(parsed->groups.digit[0][i],
                                 &td->first.colors[i]) != TASK_COLOR_MAP_OK) {
+            memset(td, 0, sizeof(*td));   /* 失败返回前清零，保证非空 td 保持全零 */
             return TASK_DATA_ERR_INVALID_COLOR;
         }
     }
@@ -64,6 +65,7 @@ TaskDataStatus TaskData_Build(const TaskCode_ParseResult *parsed, TaskData *td)
     for (i = 0u; i < 3u; ++i) {
         if (TaskColor_FromDigit(parsed->groups.digit[2][i],
                                 &td->second.colors[i]) != TASK_COLOR_MAP_OK) {
+            memset(td, 0, sizeof(*td));   /* 失败返回前清零，保证非空 td 保持全零 */
             return TASK_DATA_ERR_INVALID_COLOR;
         }
     }
