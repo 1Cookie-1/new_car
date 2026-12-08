@@ -81,8 +81,21 @@
   - 附件2-1 `original_rule1.pdf` 第 6 页：任务码示例 `156+123+516+231`（组 0={1,5,6}，组 2={5,1,6}）。
 - **原文明确规定**：每种颜色两个；初赛确定三种不同颜色。
 - **原文没有明确规定**：两批是否恒为「同一 3 色集合的两种排列」这一句逐字未写。
-- **当前软件实现**：`TaskCode_Validate` 对两批颜色**分别独立**做范围+去重，不校验跨批关系；TaskState 的 `color_match()` 假设「两批颜色同集合」来做码垛颜色匹配（无匹配则进入 `TASK_FAULT_STACK_NO_COLOR_MATCH`）。
-- **具体涉及**：`task_code.h` 的 `TASKCODE_PENDING_CROSS_BATCH_RELATION`（`1u<<0`）；`task_state.c` 的 `color_match()`、`TASK_STATE_MOVE_TO_STAGING2`/`TASK_STATE_STACK2` 处理。
+
+- **当前代码行为（源码事实，非规则结论）**：
+  - `TaskCode_Validate` 对组 0、组 2 **分别独立**校验「颜色数字 ∈[1,6]」与「同批去重」；**不校验**第一批与第二批颜色集合是否相同（跨批关系仅以 pending 位 `TASKCODE_PENDING_CROSS_BATCH_RELATION` 标记）。
+  - `TaskData` 只保存两批颜色，不做跨批关系校验。
+  - `TaskState` 的 `color_match()` 依据 `second.colors[item]` 在 `first.colors[0..2]` 中寻找**相等颜色**的下标 `j`，作为码垛目标（`target_item = j`、`position_code = first.coarse_staging_pos[j]`）。
+  - **若第二批出现第一批没有的颜色**：`color_match()` 返回 `-1`，TaskState 进入 `TASK_FAULT_STACK_NO_COLOR_MATCH`（停机 FAULT）。当前实现**隐含依赖「两批颜色同集合」**。
+
+- **团队假设**：由「每种颜色两个 + 三种不同颜色 + 共 2 批」**推断**两批为同一 3 色集合的两个排列；这是**强推导，不是已确认的官方规则**。
+
+- **对三个模块的影响**：
+  - TaskCode：仅 pending 标记，不强制校验跨批关系。
+  - TaskData：无影响。
+  - TaskState：`color_match` 依赖同集合假设；若两批可不同色，会误判 STACK 目标并 `STACK_NO_COLOR_MATCH` 停机，无法完成码垛。
+
+- **具体涉及**：`task_code.h` 的 `TASKCODE_PENDING_CROSS_BATCH_RELATION`（`1u<<0`）；`task_code.c` 的 `TaskCode_Validate`；`task_state.c` 的 `color_match()`、`TASK_STATE_MOVE_TO_STAGING2`/`TASK_STATE_STACK2` 处理。
 - **临时策略**：按「两批颜色同集合」的强推导实现颜色匹配，并对「无匹配」做保守停机。
 - **是否经组委会确认**：否（强推导，非逐字明文）。
 - **贸然修改的影响**：若两批颜色其实可以不同，当前 `color_match` 会误判 STACK 目标，导致 `STACK_NO_COLOR_MATCH` 停机，无法完成码垛。
@@ -101,7 +114,8 @@
 - **原文没有明确规定**：位置数字与圆环编号/坐标的**转换公式**是否一一对应（位置数字 N 是否恒等于环号 N）。
 - **当前软件实现**：TaskData 将位置数字原样保存为 `TaskPositionDigit`（uint8_t，0..9），不解释语义；TaskState 用中性字段 `position_code` 透传，不做位置解析。
 - **具体涉及**：`task_data.h` 的 `TaskPositionDigit`、`TaskFirstBatch.coarse_staging_pos[3]`（组 1，粗加工+暂存共用）、`TaskSecondBatch.coarse_pos[3]`（组 3，仅粗加工）；`task_state.h` 的 `TaskAction.position_code`；`task_state.c` 的 `coarse_pos_code()`。
-- **临时策略**：接口层只透传原始位置编码，位置→环号/坐标的转换留给 Application/BSP 配置层，待确认后填入。
+- **临时策略**：接口层只透传原始位置编码（中性字段 `position_code`）；位置数字→圆环编号/场地坐标的映射关系**尚未确认**。
+- **映射层级（未冻结）**：未来映射逻辑应放在哪一层，需结合定位系统、坐标标定和硬件接口进一步设计；Application/BSP 仅是**可能**的设计位置，**不是已冻结的架构决定**。
 - **是否经组委会确认**：否。
 - **贸然修改的影响**：若在模块内擅自把位置数字当成环号使用，一旦映射并非恒等，会导致放置目标错误。
 - **需向组委会确认的问题**：任务码位置数字与场上圆环编号/坐标的映射关系是什么？（是否恒等？）
@@ -218,7 +232,7 @@
 | 依赖关系 | 说明 |
 |---|---|
 | U4（两批颜色）→ TaskState | `color_match()` 的正确性依赖「两批颜色同集合」；若两批可不同色，STACK 会 `STACK_NO_COLOR_MATCH` 停机。 |
-| U3（位置映射）→ TaskData/TaskState | 接口只透传 `position_code`，确认映射后在 Application/BSP 层转换，TaskState 接口不受影响。 |
+| U3（位置映射）→ TaskData/TaskState | 接口只透传中性字段 `position_code`；位置→圆环/坐标的映射关系未确认，未来映射层级需结合定位与标定设计（Application/BSP 仅为可能位置，未冻结）。 |
 | U1/U2（位置范围/重复）→ TaskData | 若确认位置范围/重复规则，`TaskCode_Validate` 需新增校验，`TaskData_Build` 自动继承（它调用 Validate）。 |
 | U5/U6（码垛顺序）→ TaskState | 直接影响 `STACK2` 的 `target_item` 推导逻辑。 |
 | U9/U10（掉落/失败）→ TaskState | 直接影响「失败后是否继续」的故障路径设计；当前统一为保守停机。 |
@@ -252,3 +266,4 @@
 ## 10. 更新记录
 
 - 2026-12-08：建立文档，汇总 TaskCode/TaskData/TaskState 的 11 项规则不确定性（U1–U11），并引用台账 R1–R7。
+- 2026-12-08：修订 U3（澄清位置映射层级未冻结，Application/BSP 仅为可能设计位置）；修订 U4（补充 TaskCode/TaskState 的跨批颜色约束与影响，明确区分代码行为、团队假设与待确认事项）。
