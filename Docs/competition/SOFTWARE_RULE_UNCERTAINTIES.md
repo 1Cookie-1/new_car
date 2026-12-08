@@ -92,7 +92,7 @@
 
 - **对三个模块的影响**：
   - TaskCode：仅 pending 标记，不强制校验跨批关系。
-  - TaskData：无影响。
+  - TaskData：不独立校验跨批颜色关系；通过 `TaskCode_Validate()` 复用现有校验。由于当前 Validate 不强制跨批关系，`TaskData_Build()` 仍可能构建两批颜色集合不同的任务数据。
   - TaskState：`color_match` 依赖同集合假设；若两批可不同色，会误判 STACK 目标并 `STACK_NO_COLOR_MATCH` 停机，无法完成码垛。
 
 - **具体涉及**：`task_code.h` 的 `TASKCODE_PENDING_CROSS_BATCH_RELATION`（`1u<<0`）；`task_code.c` 的 `TaskCode_Validate`；`task_state.c` 的 `color_match()`、`TASK_STATE_MOVE_TO_STAGING2`/`TASK_STATE_STACK2` 处理。
