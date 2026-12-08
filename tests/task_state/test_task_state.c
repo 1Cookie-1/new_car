@@ -761,6 +761,72 @@ static void test_fault(void)
     CHECK(c.fault == TASK_FAULT_ABORT);
 }
 
+/* 初始化并驱动到 MOVE_TO_QR，返回在途 MOVE 的 request_id */
+static uint32_t init_to_move_qr(TaskStateCtx *c, const TaskStateCfg *cfg, uint32_t sid)
+{
+    TaskEvent e;
+    TaskActionBatch out;
+
+    CHECK(TaskState_Init(c, cfg, sid, 0u) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
+    CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_START, sid);
+    CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c->state == TASK_STATE_MOVE_TO_QR);
+    return out.actions[0].request_id;
+}
+
+/* ACTION_FAILED 的 reason 语义：NONE/越界回退到 EXECUTOR，正常原因原样透传 */
+static void test_action_failed_reason(void)
+{
+    TaskStateCtx c;
+    TaskStateCfg cfg;
+    TaskActionBatch out;
+    TaskEvent e;
+    uint32_t rid;
+
+    memset(&cfg, 0, sizeof(cfg));
+
+    /* 正常原因：EXECUTOR 原样透传 */
+    rid = init_to_move_qr(&c, &cfg, 1u);
+    e = ev_ack(TASK_EVENT_ACTION_FAILED, 1u, rid);
+    e.reason = (uint8_t)TASK_FAIL_EXECUTOR;
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
+    CHECK(c.fault_action == TASK_ACTION_MOVE);
+    CHECK(c.fail_reason == TASK_FAIL_EXECUTOR);
+
+    /* 正常原因上界：LOST_TARGET 原样透传 */
+    rid = init_to_move_qr(&c, &cfg, 2u);
+    e = ev_ack(TASK_EVENT_ACTION_FAILED, 2u, rid);
+    e.reason = (uint8_t)TASK_FAIL_LOST_TARGET;
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
+    CHECK(c.fault_action == TASK_ACTION_MOVE);
+    CHECK(c.fail_reason == TASK_FAIL_LOST_TARGET);
+
+    /* TASK_FAIL_NONE：无失败原因 → 回退到通用 EXECUTOR */
+    rid = init_to_move_qr(&c, &cfg, 3u);
+    e = ev_ack(TASK_EVENT_ACTION_FAILED, 3u, rid);
+    e.reason = (uint8_t)TASK_FAIL_NONE;
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
+    CHECK(c.fault_action == TASK_ACTION_MOVE);
+    CHECK(c.fail_reason == TASK_FAIL_EXECUTOR);
+
+    /* 越界原因：LOST_TARGET + 1 → 回退到通用 EXECUTOR */
+    rid = init_to_move_qr(&c, &cfg, 4u);
+    e = ev_ack(TASK_EVENT_ACTION_FAILED, 4u, rid);
+    e.reason = (uint8_t)(TASK_FAIL_LOST_TARGET + 1u);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
+    CHECK(c.fail_reason == TASK_FAIL_EXECUTOR);
+}
+
 static void test_fault_sticky(void)
 {
     TaskStateCtx c;
@@ -865,6 +931,109 @@ static void test_batch(void)
 
     /* 批次不超过 2 */
     CHECK(out.count <= TASK_ACTION_BATCH_MAX);
+}
+
+/* ------------------------------------------------------------------ */
+/* H. 重叠检测（Event/Tick 的 ERR_OVERLAP 路径）                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Event 入口的三组重叠检查（ctx↔ev、ctx↔out、ev↔out）与 Tick 的
+ * ctx↔out 检查都发生在写入 out 之前；触发时返回 ERR_OVERLAP，
+ * 且 out 不被写（ctx 中被 out 覆盖的区域同样不被写）。
+ */
+static void test_overlap_guards(void)
+{
+    TaskStateCtx c;
+    TaskStateCfg cfg;
+    TaskEvent e;
+    uint32_t sid = 1u;
+
+    memset(&cfg, 0, sizeof(cfg));
+
+    /* 1) ctx 与 ev 重叠：ev 指向 ctx 自身，返回前不写 out */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    {
+        TaskActionBatch out;
+        memset(&out, 0x5A, sizeof(out));
+        CHECK(TaskState_Event(&c, (const TaskEvent *)&c, 0u, &out)
+              == TASK_STATUS_ERR_OVERLAP);
+        CHECK(mem_all_byte(&out, sizeof(out), 0x5A));   /* out 未被写 */
+    }
+
+    /* 2) ctx 与 out 重叠：out 指向 ctx 内部，ctx 全程不被写 */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    {
+        unsigned char before[sizeof(TaskStateCtx)];
+        memcpy(before, &c, sizeof(c));
+        e = ev_sys(TASK_EVENT_ABORT, sid);
+        CHECK(TaskState_Event(&c, &e, 0u, (TaskActionBatch *)&c)
+              == TASK_STATUS_ERR_OVERLAP);
+        CHECK(memcmp(&c, before, sizeof(c)) == 0);      /* ctx 未被写 */
+    }
+
+    /* 3) ev 与 out 重叠（ctx 独立）：out 区域不被写 */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    {
+        unsigned char buf[128];
+        memset(buf, 0x5A, sizeof(buf));
+        CHECK(TaskState_Event(&c, (const TaskEvent *)buf, 0u,
+                              (TaskActionBatch *)(buf + 4))
+              == TASK_STATUS_ERR_OVERLAP);
+        CHECK(mem_all_byte(buf, sizeof(buf), 0x5A));    /* out 未被写 */
+    }
+
+    /* 3b) ev 与 out 重叠（ev 地址更高）：覆盖 ranges_overlap 的 ua > ub 分支 */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    {
+        unsigned char buf[128];
+        memset(buf, 0x5A, sizeof(buf));
+        CHECK(TaskState_Event(&c, (const TaskEvent *)(buf + 8), 0u,
+                              (TaskActionBatch *)(buf + 0))
+              == TASK_STATUS_ERR_OVERLAP);
+        CHECK(mem_all_byte(buf, sizeof(buf), 0x5A));    /* out 未被写 */
+    }
+
+    /* 4) Tick：ctx 与 out 重叠，ctx 全程不被写 */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    {
+        unsigned char before[sizeof(TaskStateCtx)];
+        memcpy(before, &c, sizeof(c));
+        CHECK(TaskState_Tick(&c, 0u, (TaskActionBatch *)&c) == TASK_STATUS_ERR_OVERLAP);
+        CHECK(memcmp(&c, before, sizeof(c)) == 0);      /* ctx 未被写 */
+    }
+}
+
+/*
+ * QR_READ_OK 的 task 指针与 ctx->task 重叠：这是发生在 *out 已清零
+ * 之后的深层检查；返回 ERR_OVERLAP 时 out.count==0、状态不推进、在途不清理。
+ */
+static void test_overlap_qr_task(void)
+{
+    TaskStateCtx c;
+    TaskStateCfg cfg;
+    TaskActionBatch out;
+    TaskEvent e;
+    uint32_t sid = 1u;
+    uint32_t rid;
+
+    memset(&cfg, 0, sizeof(cfg));
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_START, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    rid = ack1(&c, TASK_EVENT_MOVE_DONE, sid, out.actions[0].request_id,
+               TASK_STATE_READ_QR, TASK_ACTION_READ_QR);
+
+    /* task 指向 ctx->task 自身，与内部副本完全重叠 */
+    e = ev_ack(TASK_EVENT_QR_READ_OK, sid, rid);
+    e.task = &c.task;
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_ERR_OVERLAP);
+    CHECK(c.state == TASK_STATE_READ_QR);               /* 未推进 */
+    CHECK(c.task_loaded == 0u);
+    CHECK(out.count == 0u);                             /* 无动作输出 */
+    CHECK(c.outstanding_request_id == rid);             /* 在途未清理 */
 }
 
 /* ------------------------------------------------------------------ */
@@ -1082,9 +1251,12 @@ int main(void)
     test_async_receipts();
     test_timeout();
     test_fault();
+    test_action_failed_reason();
     test_fault_sticky();
     test_request_id_boundary();
     test_batch();
+    test_overlap_guards();
+    test_overlap_qr_task();
 
     (void)printf("checks=%d failures=%d\n", g_checks, g_failures);
     if (g_failures == 0) {

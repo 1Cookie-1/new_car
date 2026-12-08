@@ -680,8 +680,10 @@ TaskState_Status TaskState_Event(TaskStateCtx *ctx, const TaskEvent *ev,
             return TASK_STATUS_ERR_STALE_EVENT;
         }
         ctx->fault_action = ctx->outstanding_action;
-        if (ev->reason > (uint8_t)TASK_FAIL_LOST_TARGET) {
-            ctx->fail_reason = TASK_FAIL_EXECUTOR;   /* 越界原因码回退到通用错误 */
+        if (ev->reason < (uint8_t)TASK_FAIL_EXECUTOR ||
+            ev->reason > (uint8_t)TASK_FAIL_LOST_TARGET) {
+            /* TASK_FAIL_NONE（无失败原因）或越界原因码：回退到通用错误 */
+            ctx->fail_reason = TASK_FAIL_EXECUTOR;
         } else {
             ctx->fail_reason = (TaskFailReason)ev->reason;
         }

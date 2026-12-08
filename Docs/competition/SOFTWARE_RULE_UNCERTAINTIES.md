@@ -259,8 +259,6 @@
 | 项 | 说明 | 类型 |
 |---|---|---|
 | 执行器能力未确认 | 执行器是否支持 RESET+ACK、回执回填 `(session_id, request_id)`、停止确认——运行期安全前置，依赖硬件。 | 硬件/工程待确认 |
-| MCU 构建未接入 | `task_state.c` 尚未加入 `VGT6/CMakeLists.txt` 固件目标（当前仅 PC 测试通过）。 | 工程集成待办 |
-| Event/Tick 重叠测试缺口 | `TaskState_Event`/`TaskState_Tick` 的 `ERR_OVERLAP` 路径未在测试中覆盖。 | 测试覆盖不足 |
 | ITEM_DROPPED/ABORT 在 INIT/IDLE 也接受 | 状态机按「任意非终态」接受，语义上 INIT/IDLE 无物料在途。 | 设计边界（非规则） |
 
 ## 10. 更新记录

@@ -262,3 +262,33 @@
 **下一步**
 - 等待人工审查本记录与代码修正。
 - 后续按阶段 3 依赖顺序推进下一个候选模块。
+
+---
+
+### 2026-12-08：TaskState ERR_OVERLAP 测试覆盖补齐
+
+- 覆盖 `Init`：`ctx↔cfg`。
+- 覆盖 `Event`：`ctx↔ev`、`ctx↔out`、`ev↔out`。
+- 覆盖 `QR_READ_OK`：`task↔ctx->task`。
+- 覆盖 `Tick`：`ctx↔out`。
+- 覆盖 `ranges_overlap()` 的 `ua<=ub` 和 `ua>ub` 两个分支。
+- 修改文件：`tests/task_state/test_task_state.c`。
+- 测试结果：2110 checks，0 failures，ALL TESTS PASSED。
+- 硬件验证：未涉及。
+- 记录性质：PC 单元测试验证，不代表硬件实测。
+
+---
+
+### 2026-12-09：TaskState MCU CMake 集成与官方构建验证
+
+- `VGT6/CMakeLists.txt` 加入 `Modules/task_state/task_state.c`。
+- 加入 `Modules/task_state` 头文件搜索目录。
+- Debug 和 Release 官方 CMake configure 均通过。
+- Debug 和 Release 均通过 `--clean-first` 全量构建。
+- 两种配置均生成 `VGT6.elf` 和 `VGT6.map`。
+- `task_state.c.obj` 已进入固件构建目标。
+- Debug：Flash 5052 B，RAM 1584 B。
+- Release：Flash 3524 B，RAM 1584 B。
+- 硬件验证：未涉及。
+- 当前 `main.c` 尚未调用模块，Application 层运行期集成尚未完成。
+- 不得将构建通过表述为整车功能完成或硬件验证通过。
