@@ -1,6 +1,7 @@
 # 构建产物
 build/
 cmake-build-*/
+build_lowil/
 *.o
 *.d
 *.elf
