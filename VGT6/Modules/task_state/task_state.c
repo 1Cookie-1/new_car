@@ -264,6 +264,10 @@ TaskState_Status TaskState_Event(TaskStateCtx *ctx, const TaskEvent *ev,
         enter_fault(ctx, TASK_FAULT_ABORT, now_ms, out);
         return TASK_STATUS_OK;
 
+    case TASK_EVENT_EXECUTOR_ERROR:
+        enter_fault(ctx, TASK_FAULT_EXECUTOR_ERROR, now_ms, out);
+        return TASK_STATUS_OK;
+
     /* ============ MOVE_DONE ============ */
     case TASK_EVENT_MOVE_DONE:
         s = check_ack(ctx, ev, TASK_ACTION_MOVE);

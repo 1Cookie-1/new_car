@@ -858,6 +858,93 @@ static void test_fault_sticky(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* EXECUTOR_ERROR：不可恢复执行器错误 → FAULT(EXECUTOR_ERROR)          */
+/* ------------------------------------------------------------------ */
+static void test_executor_error(void)
+{
+    TaskStateCtx c;
+    TaskStateCfg cfg;
+    TaskActionBatch out;
+    TaskEvent e;
+    uint32_t sid = 1u;
+    uint32_t rid;
+
+    memset(&cfg, 0, sizeof(cfg));
+
+    /* 1) IDLE 状态收到 Executor 错误事件 → FAULT，故障原因正确 */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_IDLE);
+
+    e = ev_sys(TASK_EVENT_EXECUTOR_ERROR, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_EXECUTOR_ERROR);
+    /* 4) 产生 STOP + DISPLAY(FAULT) 动作 */
+    CHECK(out.count == 2u);
+    CHECK(out.actions[0].id == TASK_ACTION_STOP);
+    CHECK(out.actions[0].request_id == 0u);
+    CHECK(out.actions[1].id == TASK_ACTION_DISPLAY);
+    CHECK(out.actions[1].display_kind == TASK_DISPLAY_FAULT);
+    CHECK(out.actions[1].request_id == 0u);
+    /* 5) outstanding 清理（IDLE 本无在途，仍验证为 0） */
+    CHECK(c.outstanding_request_id == 0u);
+    CHECK(c.outstanding_action == TASK_ACTION_NONE);
+
+    /* 6) FAULT 状态下 START 被拒绝：状态不变、无动作输出 */
+    e = ev_sys(TASK_EVENT_START, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(out.count == 0u);
+
+    /* 7) FAULT 状态下迟到完成回执不能推进 */
+    e = ev_ack(TASK_EVENT_MOVE_DONE, sid, 1u);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(out.count == 0u);
+
+    /* 8) 重复 Executor 错误事件不覆盖故障信息、不产生动作 */
+    e = ev_sys(TASK_EVENT_EXECUTOR_ERROR, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_EXECUTOR_ERROR);
+    CHECK(out.count == 0u);
+
+    /* 8b) 已有其它故障时，Executor 错误事件不得覆盖 */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_ABORT, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.fault == TASK_FAULT_ABORT);
+    e = ev_sys(TASK_EVENT_EXECUTOR_ERROR, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_ABORT);   /* 保持原故障，不被覆盖 */
+    CHECK(out.count == 0u);
+
+    /* 2) 运动过程中收到 Executor 错误事件 → FAULT，清理在途 */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_START, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_MOVE_TO_QR);
+    rid = out.actions[0].request_id;
+    CHECK(c.outstanding_request_id == rid);
+    CHECK(c.outstanding_action == TASK_ACTION_MOVE);
+
+    e = ev_sys(TASK_EVENT_EXECUTOR_ERROR, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_EXECUTOR_ERROR);
+    CHECK(c.outstanding_request_id == 0u);
+    CHECK(c.outstanding_action == TASK_ACTION_NONE);
+    CHECK(out.count == 2u);
+    CHECK(out.actions[0].id == TASK_ACTION_STOP);
+    CHECK(out.actions[1].display_kind == TASK_DISPLAY_FAULT);
+}
+
+/* ------------------------------------------------------------------ */
 /* F. 编号边界                                                        */
 /* ------------------------------------------------------------------ */
 static void test_request_id_boundary(void)
@@ -1316,6 +1403,7 @@ int main(void)
     test_fault();
     test_action_failed_reason();
     test_fault_sticky();
+    test_executor_error();
     test_request_id_boundary();
     test_batch();
     test_overlap_guards();

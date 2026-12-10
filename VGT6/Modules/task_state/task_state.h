@@ -83,7 +83,8 @@ typedef enum {
     TASK_EVENT_ACTION_FAILED,   /* 致命失败，带 reason */
     /* 自发事件（request_id=0） */
     TASK_EVENT_ITEM_DROPPED,
-    TASK_EVENT_ABORT
+    TASK_EVENT_ABORT,
+    TASK_EVENT_EXECUTOR_ERROR   /* 执行器不可恢复错误（由 Application 注入） */
 } TaskEventId;
 
 /* ============ 动作 ============ */
@@ -151,7 +152,8 @@ typedef enum {
     TASK_FAULT_REQUEST_ID_EXHAUSTED,
     TASK_FAULT_QR_RETRY_EXHAUSTED,
     TASK_FAULT_RULE_NOT_CONFIRMED,     /* 规则未确认，执行未许可 */
-    TASK_FAULT_INTERNAL                 /* 内部不变量违反（防御） */
+    TASK_FAULT_INTERNAL,               /* 内部不变量违反（防御） */
+    TASK_FAULT_EXECUTOR_ERROR          /* 执行器不可恢复错误（poll 契约违反/内部错误） */
 } TaskFault;
 
 /* ============ 状态码 ============ */

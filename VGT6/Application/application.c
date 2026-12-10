@@ -124,17 +124,6 @@ static void classify_state_status(ApplicationContext *app, TaskState_Status st)
 }
 
 /* -------------------------------------------------------------------------
- * 请求执行器安全停止（软件停止当前物理动作，非物理急停/断电）。
- * 失败时记录 stop_fail_count，绝不静默忽略。
- */
-static void request_safe_stop(ApplicationContext *app)
-{
-    if (app->exec->stop(app->exec_ctx) != 0) {
-        app->err.stop_fail_count++;
-    }
-}
-
-/* -------------------------------------------------------------------------
  * 动作分发
  */
 static void dispatch_actions(ApplicationContext *app, const TaskActionBatch *batch)
@@ -170,6 +159,29 @@ static void dispatch_actions(ApplicationContext *app, const TaskActionBatch *bat
                                  NULL, NULL);
             }
         }
+    }
+}
+
+/* -------------------------------------------------------------------------
+ * 执行器错误上报：把不可恢复的执行器异常统一交给 TaskState 进入正式
+ * FAULT，并由 TaskState 输出 STOP/DISPLAY 故障动作（经 dispatch_actions 执行）。
+ * Application 不维护第二套故障状态机。
+ */
+static void raise_executor_error(ApplicationContext *app, uint32_t now_ms)
+{
+    TaskEvent ev;
+    TaskActionBatch batch;
+    TaskState_Status st;
+
+    memset(&ev, 0, sizeof(ev));
+    ev.id = TASK_EVENT_EXECUTOR_ERROR;
+    ev.session_id = app->session_id;
+    ev.request_id = 0u;
+
+    st = TaskState_Event(&app->state, &ev, now_ms, &batch);
+    classify_state_status(app, st);
+    if (batch.count > 0u) {
+        dispatch_actions(app, &batch);
     }
 }
 
@@ -485,12 +497,12 @@ Application_Status Application_Tick(ApplicationContext *app, uint32_t now_ms)
         /* count 超出 max：无论状态码，都是执行器契约违反，fail-closed */
         if (count > APPLICATION_POLL_MAX) {
             app->err.contract_error_count++;
-            request_safe_stop(app);
+            raise_executor_error(app, now_ms);
             break;
         }
         if (ps == EXEC_POLL_ERR_INTERNAL || ps == EXEC_POLL_ERR_ARG) {
             app->err.poll_error_count++;
-            request_safe_stop(app);
+            raise_executor_error(app, now_ms);
             break;
         }
         if (ps == EXEC_POLL_OK) {
@@ -504,7 +516,7 @@ Application_Status Application_Tick(ApplicationContext *app, uint32_t now_ms)
             if (count != APPLICATION_POLL_MAX) {
                 /* OVERFLOW 却未填满 max：契约违反 */
                 app->err.contract_error_count++;
-                request_safe_stop(app);
+                raise_executor_error(app, now_ms);
                 break;
             }
             enqueue_executor_event(app, &ee);
@@ -513,7 +525,7 @@ Application_Status Application_Tick(ApplicationContext *app, uint32_t now_ms)
         }
         /* 未知状态码：不得静默忽略 */
         app->err.contract_error_count++;
-        request_safe_stop(app);
+        raise_executor_error(app, now_ms);
         break;
     }
 

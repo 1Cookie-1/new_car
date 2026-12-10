@@ -730,6 +730,68 @@ static void test_poll_overflow(void)
     CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ITEM_DROPPED);
 }
 
+/* ------------------------------------------------------------------ */
+/* 8b. poll 契约校验（max=1）：异常统一进入 TaskState FAULT            */
+/* ------------------------------------------------------------------ */
+
+/*
+ * 驱动一次 Poll 异常，并断言：TaskState 进入 FAULT(EXECUTOR_ERROR)、
+ * STOP/DISPLAY 经分发执行、错误计数、后续 START 不启动、后续 Tick 不解除、
+ * 迟到回执不推进。
+ */
+static void drive_poll_anomaly(ApplicationContext *app, ExecutorPcSim *sim,
+                               ExecutorPollStatus status, uint8_t count,
+                               uint8_t expect_contract, uint8_t expect_poll,
+                               uint8_t stop_fail)
+{
+    ExecutorEvent ev;
+
+    if (stop_fail) {
+        sim->stop_fail = 1u;
+    }
+    sim->poll_force_once = 1u;
+    sim->poll_force_status = status;
+    sim->poll_force_count = count;
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+
+    /* TaskState 正式进入 FAULT，故障原因正确 */
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+
+    /* STOP 被请求；STOP 失败时记录 stop_fail_count */
+    if (stop_fail) {
+        CHECK(Application_GetStatus(app).err.stop_fail_count >= 1u);
+    } else {
+        CHECK(sim->stop_count >= 1u);
+    }
+
+    /* 相应错误计数正确（poll 异常只此一次） */
+    CHECK(Application_GetStatus(app).err.contract_error_count == expect_contract);
+    CHECK(Application_GetStatus(app).err.poll_error_count == expect_poll);
+
+    /* 后续 START 不能启动任务 */
+    CHECK(Application_PostEvent(app, TASK_EVENT_START) == APPLICATION_OK);
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+    CHECK(sim->start_async_count == 0u);
+
+    /* 后续 Tick 不解除故障 */
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+
+    /* 迟到执行器完成回执不能使任务继续推进 */
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = TASK_ACTION_MOVE;
+    ev.session_id = 1u;
+    ev.request_id = 1u;
+    ExecutorPcSim_InjectRaw(sim, &ev);
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+}
+
 static void test_poll_internal_error(void)
 {
     ApplicationContext app;
@@ -741,13 +803,13 @@ static void test_poll_internal_error(void)
 
     sim.poll_internal_error = 1u;
     CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
     CHECK(Application_GetStatus(&app).err.poll_error_count == 1u);
-    CHECK(sim.stop_count >= 1u);   /* 安全停止 */
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 0u);
+    CHECK(sim.stop_count >= 1u);
 }
 
-/* ------------------------------------------------------------------ */
-/* 8b. poll 契约校验（max=1）                                          */
-/* ------------------------------------------------------------------ */
 static void test_poll_count_exceeds_max(void)
 {
     ApplicationContext app;
@@ -757,12 +819,7 @@ static void test_poll_count_exceeds_max(void)
     setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
     tick_to_idle(&app);
 
-    sim.poll_force_once = 1u;
-    sim.poll_force_status = EXEC_POLL_OK;
-    sim.poll_force_count = 2u;   /* max=1：count>max 为契约违反 */
-    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
-    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
-    CHECK(sim.stop_count >= 1u);
+    drive_poll_anomaly(&app, &sim, EXEC_POLL_OK, 2u, 1u, 0u, 0u);
 }
 
 static void test_poll_overflow_zero_count(void)
@@ -774,12 +831,7 @@ static void test_poll_overflow_zero_count(void)
     setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
     tick_to_idle(&app);
 
-    sim.poll_force_once = 1u;
-    sim.poll_force_status = EXEC_POLL_ERR_OVERFLOW;
-    sim.poll_force_count = 0u;   /* OVERFLOW 却 count=0：契约违反 */
-    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
-    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
-    CHECK(sim.stop_count >= 1u);
+    drive_poll_anomaly(&app, &sim, EXEC_POLL_ERR_OVERFLOW, 0u, 1u, 0u, 0u);
 }
 
 static void test_poll_unknown_status(void)
@@ -791,12 +843,19 @@ static void test_poll_unknown_status(void)
     setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
     tick_to_idle(&app);
 
-    sim.poll_force_once = 1u;
-    sim.poll_force_status = (ExecutorPollStatus)99;   /* 未知状态码 */
-    sim.poll_force_count = 0u;
-    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
-    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
-    CHECK(sim.stop_count >= 1u);
+    drive_poll_anomaly(&app, &sim, (ExecutorPollStatus)99, 0u, 1u, 0u, 0u);
+}
+
+static void test_poll_arg(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    drive_poll_anomaly(&app, &sim, EXEC_POLL_ERR_ARG, 0u, 0u, 1u, 0u);
 }
 
 static void test_poll_ok_zero_count(void)
@@ -861,13 +920,32 @@ static void test_poll_contract_stop_fail(void)
     setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
     tick_to_idle(&app);
 
-    sim.stop_fail = 1u;
-    sim.poll_force_once = 1u;
-    sim.poll_force_status = EXEC_POLL_ERR_OVERFLOW;
-    sim.poll_force_count = 0u;
+    drive_poll_anomaly(&app, &sim, EXEC_POLL_ERR_OVERFLOW, 0u, 1u, 0u, 1u);
+}
+
+/* 特别：Poll 异常后，下一次 Application_PostEvent(START) 必须无法启动新任务 */
+static void test_poll_anomaly_blocks_start(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 触发一次 Poll 异常 → FAULT */
+    sim.poll_internal_error = 1u;
     CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
-    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
-    CHECK(Application_GetStatus(&app).err.stop_fail_count >= 1u);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+
+    /* 下一次 START 无法启动新任务 */
+    CHECK(Application_PostEvent(&app, TASK_EVENT_START) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+    CHECK(sim.start_async_count == 0u);   /* 无任何异步动作被启动 */
+    CHECK(sim.last_started.id == TASK_ACTION_NONE);
 }
 
 static void test_burst_events_no_loss(void)
@@ -1255,10 +1333,12 @@ int main(void)
     test_poll_count_exceeds_max();
     test_poll_overflow_zero_count();
     test_poll_unknown_status();
+    test_poll_arg();
     test_poll_ok_zero_count();
     test_poll_ok_one_count();
     test_poll_overflow_one_count();
     test_poll_contract_stop_fail();
+    test_poll_anomaly_blocks_start();
     test_burst_events_no_loss();
     test_start_async_fail_closes_loop();
     test_action_failed_wrong_action_rejected();
