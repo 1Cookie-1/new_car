@@ -19,14 +19,14 @@
 
 ## 1. 当前总体状态
 
-**当前阶段：阶段 3——纯软件基础模块（进行中；任务码/任务数据/任务状态机/Application 层已实现，完成 A2、A2-R1、A2-R2、A2-R2.1 四轮代码审查与修复，但仍有未解决问题）**
+**当前阶段：阶段 3——纯软件基础模块（进行中；任务码/任务数据/任务状态机/Application 层已实现，A2 至 A2-R2.2 已完成对应实现、审查与修复；仍有未解决问题）**
 
 | 阶段 | 内容 | 当前状态 | 说明 |
 |---|---|---|---|
 | 阶段 0 | 资料与硬件事实核查 | 持续进行 | 已有硬件清单；后续按当前任务逐项补充，不要求一次性查完 |
 | 阶段 1 | 最小 MCU 工程建立 | 已完成（软件侧） | VGT6 工程已建立，时钟配置完成，Debug/Release 构建通过 |
 | 阶段 2 | 底层硬件验证 | 待硬件验证 | SWD 引脚的软件配置已检查；尚未完成实物接线、上电、下载和外设实测 |
-| 阶段 3 | 纯软件基础模块 | 进行中 | TaskCode/TaskData/TaskState/Application+Executor(PC 模拟) 已实现并完成 A2~A2-R2.1 审查修复；仍未硬件验证、main.c 未接入运行期、真实执行器未实现 |
+| 阶段 3 | 纯软件基础模块 | 进行中 | TaskCode/TaskData/TaskState/Application+Executor(PC 模拟) 已实现并完成 A2~A2-R2.2 审查修复；仍未硬件验证、main.c 未接入运行期、真实执行器未实现 |
 | 阶段 4 | 底盘闭环与车道约束 | 待开始 | 依赖真实底盘、电机和反馈器件确认 |
 | 阶段 5 | 机械臂与本体承载流程 | 待开始 | 依赖实际机械结构和执行器确认 |
 | 阶段 6 | 感知、定位与动态原料区 | 待开始 | 依赖实际视觉/传感器方案和标定条件 |
@@ -63,7 +63,7 @@
 
 ### 当前第一个模块：任务码解析与校验
 
-状态：**首个模块（任务码）已实现；后续 TaskData/TaskState/Application+Executor(PC 模拟) 也已实现，并经 A2、A2-R1、A2-R2、A2-R2.1 审查与修复。Application 层已接入 TaskCode/TaskData/TaskState，但 Application 尚未接入 `main.c` 运行期；尚未进行硬件验证。**
+状态：**首个模块（任务码）已实现；后续 TaskData/TaskState/Application+Executor(PC 模拟) 也已实现，并经 A2 至 A2-R2.2 审查与修复。Application 层已接入 TaskCode/TaskData/TaskState，但 Application 尚未接入 `main.c` 运行期；尚未进行硬件验证。**
 
 计划步骤：
 1. 阅读比赛规则和工程规划中任务码的正式描述。
@@ -436,3 +436,44 @@
 7. 硬件引脚、时钟、器件和接口未知项，继续按实际证据维护。
 
 **测试结果性质说明**：上表（Application 693 / TaskState 2183 / TaskData 88 / TaskCode 138）及 ARM 手动编译结果均为本轮 Agent 报告，不代表独立审查者亲自运行的结果；PC 测试不等同于硬件验证，手动 ARM 单文件/全量编译链接不等同于官方 CMake 构建通过。
+
+
+---
+
+### 2026-12-10：阶段三 A2-R2.2——契约异常路径 STOP 失败统计修复
+
+**提交：`a18cf232f2f68e0ced2c99812e45078f819d288c`**
+
+**目标**
+- 修复 `classify_state_status()` 默认分支调用 Executor `stop()` 时未检查返回值、未累计 `stop_fail_count` 的问题。
+- 严格限定为 Application 单文件最小修复，不改变 TaskState、Executor 接口或其他 STOP 路径。
+
+**本次完成**
+- 在 `VGT6/Application/application.c` 的 `classify_state_status()` 默认分支中，将无返回值检查的 `stop()` 调用改为检查返回值。
+- 当 `app->exec->stop(app->exec_ctx) != 0` 时，增加 `app->err.stop_fail_count`。
+- 保留 `app->err.contract_error_count++` 和原有 fail-closed 停止调用。
+- `classify_state_status()` 继续保持 `static`；未新增测试缝，未改变其他 STOP 路径。
+- 本次提交仅修改 `VGT6/Application/application.c`。
+
+**测试与构建（依据 Agent 执行报告）**
+- Application PC 测试：693 checks，0 failures。
+- TaskState PC 测试：2183 checks，0 failures。
+- TaskData PC 测试：88 checks，0 failures。
+- TaskCode PC 测试：138 checks，0 failures。
+- 主机 GCC 直接编译运行，报告称使用 `-Wall -Wextra` 且无警告。
+- 本轮未执行 ARM 编译；官方 CMake Debug/Release 构建也未在本轮执行。
+- 上述测试结果来自 Agent 执行报告，助手审查了所提供的完整 Diff，但未在独立环境重新运行。
+
+**测试覆盖边界**
+- `classify_state_status()` 默认分支在当前 Application 公开 API 下没有直接单元测试覆盖；本轮没有为此引入测试缝。
+- 现有测试通过不代表该防御性分支已被直接覆盖，也不代表 STOP 在真实硬件上必然成功。
+
+**硬件验证**
+- 未涉及；未烧录、未上电、未进行真实执行器或硬件安全停止验证。
+
+**遗留事项状态修订**
+- 原“仍未解决事项（截至 A2-R2.1）”第 5 项：`classify_state_status()` 默认分支未检查 STOP 返回值并累计 `stop_fail_count`，现已由 A2-R2.2 修复。该历史记录保留，用于准确反映 A2-R2.1 当时的状态。
+- 其余事项继续有效：官方 CMake Debug/Release 完整构建仍待正常工程环境补验；`main.c` 尚未接入 Application 运行期；真实执行器、BSP、HAL 外设接入和真实硬件自检仍待硬件资料与实物确认；pending 真实比赛执行许可仍须按已确认规则处理；硬件引脚、时钟、器件和接口未知项继续按证据维护。
+
+**下一步**
+- 阶段 3 继续推进纯软件模块。建议先设计视觉/二维码识别端到 MCU 的逻辑数据契约，再根据审查通过的数据契约设计通信协议纯解析与校验；物理通信接口、引脚和外设选择暂不预设。
