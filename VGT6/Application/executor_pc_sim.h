@@ -50,6 +50,7 @@ typedef struct ExecutorPcSim {
     uint8_t poll_force_once;      /* 一次性：下次 poll 强制返回指定 status/count */
     ExecutorPollStatus poll_force_status;
     uint8_t poll_force_count;
+    ExecutorEvent poll_force_event;   /* poll_force_count>0 时交付到 out[0] 的事件载荷 */
 
     /* 内部状态 */
     uint8_t inited;

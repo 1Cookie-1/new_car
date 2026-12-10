@@ -948,6 +948,187 @@ static void test_poll_anomaly_blocks_start(void)
     CHECK(sim.last_started.id == TASK_ACTION_NONE);
 }
 
+/* ------------------------------------------------------------------ */
+/* 8c. 在途 MOVE 期间发生 Poll 异常                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * 前置：调用方已完成 setup + tick_to_idle + start_run，处于 MOVE_TO_QR、
+ * 存在有效在途 MOVE。本函数注入一次 Poll 异常并验证整条调用链。
+ */
+static void drive_poll_anomaly_during_move(ApplicationContext *app, ExecutorPcSim *sim,
+                                           ExecutorPollStatus status, uint8_t count,
+                                           uint8_t expect_contract, uint8_t expect_poll,
+                                           uint8_t stop_fail)
+{
+    ExecutorEvent ev;
+    uint32_t rid;
+
+    CHECK(Application_GetStatus(app).state == TASK_STATE_MOVE_TO_QR);
+    rid = app->state.outstanding_request_id;
+    CHECK(rid != 0u);
+    CHECK(app->state.outstanding_action == TASK_ACTION_MOVE);
+    CHECK(sim->in_flight == 1u);
+
+    if (stop_fail) {
+        sim->stop_fail = 1u;
+    }
+    sim->poll_force_once = 1u;
+    sim->poll_force_status = status;
+    sim->poll_force_count = count;
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+
+    /* 进入 FAULT(EXECUTOR_ERROR)，原在途请求被清理 */
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+    CHECK(app->state.outstanding_request_id == 0u);
+    CHECK(app->state.outstanding_action == TASK_ACTION_NONE);
+
+    /* STOP 被请求；失败时记录 stop_fail_count */
+    if (stop_fail) {
+        CHECK(Application_GetStatus(app).err.stop_fail_count >= 1u);
+    } else {
+        CHECK(sim->stop_count >= 1u);
+    }
+
+    /* 错误计数正确 */
+    CHECK(Application_GetStatus(app).err.contract_error_count == expect_contract);
+    CHECK(Application_GetStatus(app).err.poll_error_count == expect_poll);
+
+    /* 后续 START 被拒绝，不产生新 MOVE（仅初始 1 次） */
+    CHECK(Application_PostEvent(app, TASK_EVENT_START) == APPLICATION_OK);
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+    CHECK(sim->start_async_count == 1u);
+
+    /* 后续 Tick 不解除故障 */
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+
+    /* 迟到 MOVE 回执被 stale 拒绝，不能推进 */
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = TASK_ACTION_MOVE;
+    ev.session_id = 1u;
+    ev.request_id = rid;
+    ExecutorPcSim_InjectRaw(sim, &ev);
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+    CHECK(Application_GetStatus(app).err.stale_ack_count >= 1u);
+}
+
+/* MOVE 在途期间发生 INTERNAL */
+static void test_poll_anomaly_during_move(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);   /* MOVE_TO_QR，在途 MOVE */
+
+    drive_poll_anomaly_during_move(&app, &sim, EXEC_POLL_ERR_INTERNAL, 0u, 0u, 1u, 0u);
+}
+
+/* MOVE 在途期间发生 Poll 契约异常（OVERFLOW + count=0） */
+static void test_poll_contract_during_move(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+
+    drive_poll_anomaly_during_move(&app, &sim, EXEC_POLL_ERR_OVERFLOW, 0u, 1u, 0u, 0u);
+}
+
+/* MOVE 在途期间发生 Poll 异常且 STOP 失败 */
+static void test_poll_during_move_stop_fail(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+
+    drive_poll_anomaly_during_move(&app, &sim, EXEC_POLL_ERR_INTERNAL, 0u, 0u, 1u, 1u);
+}
+
+/* ARG + count=1：Poll 错误 + count 契约违反 */
+static void test_poll_arg_count_one(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    drive_poll_anomaly(&app, &sim, EXEC_POLL_ERR_ARG, 1u, 1u, 1u, 0u);
+}
+
+/* INTERNAL + count=1：Poll 错误 + count 契约违反 */
+static void test_poll_internal_count_one(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    drive_poll_anomaly(&app, &sim, EXEC_POLL_ERR_INTERNAL, 1u, 1u, 1u, 0u);
+}
+
+/* ARG + count>max：count>max 与 ARG count!=0 同时发生，contract_error 只计 1 次 */
+static void test_poll_arg_count_exceeds_max(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    drive_poll_anomaly(&app, &sim, EXEC_POLL_ERR_ARG, 2u, 1u, 1u, 0u);
+}
+
+/* 异常 Poll 返回的数据不会被当作正常事件处理 */
+static void test_poll_error_data_not_processed(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 异常 Poll 返回 count=1，并携带一个若被处理会触发 ITEM_DROPPED 的事件 */
+    memset(&sim.poll_force_event, 0, sizeof(sim.poll_force_event));
+    sim.poll_force_event.id = EXEC_EVT_ITEM_DROPPED;
+    sim.poll_force_once = 1u;
+    sim.poll_force_status = EXEC_POLL_ERR_INTERNAL;
+    sim.poll_force_count = 1u;
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+
+    /* 故障必须是 EXECUTOR_ERROR，而非 ITEM_DROPPED（证明毒事件未被当作普通事件处理） */
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+    CHECK(Application_GetStatus(&app).err.poll_error_count == 1u);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
+
+    /* 后续 Tick：故障原因不被改写为 ITEM_DROPPED */
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_EXECUTOR_ERROR);
+}
+
 static void test_burst_events_no_loss(void)
 {
     ApplicationContext app;
@@ -1339,6 +1520,13 @@ int main(void)
     test_poll_overflow_one_count();
     test_poll_contract_stop_fail();
     test_poll_anomaly_blocks_start();
+    test_poll_arg_count_one();
+    test_poll_internal_count_one();
+    test_poll_arg_count_exceeds_max();
+    test_poll_error_data_not_processed();
+    test_poll_anomaly_during_move();
+    test_poll_contract_during_move();
+    test_poll_during_move_stop_fail();
     test_burst_events_no_loss();
     test_start_async_fail_closes_loop();
     test_action_failed_wrong_action_rejected();

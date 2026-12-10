@@ -143,6 +143,9 @@ static ExecutorPollStatus sim_poll(void *ctx, ExecutorEvent *out, uint8_t max,
     if (s->poll_force_once) {
         s->poll_force_once = 0;
         memset(out, 0, sizeof(*out));   /* 防御：交付路径不读未初始化事件 */
+        if (s->poll_force_count > 0u) {
+            out[0] = s->poll_force_event;   /* 交付脚本指定的事件载荷 */
+        }
         *count = s->poll_force_count;
         return s->poll_force_status;
     }

@@ -487,24 +487,50 @@ Application_Status Application_Tick(ApplicationContext *app, uint32_t now_ms)
     drain_queue(app, now_ms);
 
     /* 3. 逐条 poll（max=1），poll 前排空 → 不会满。
-       poll 契约（executor.h）：OK → count∈[0,max]；OVERFLOW → count==max；
-       ARG/INTERNAL → 不交付数据(count==0)；未知状态码按契约违反处理。 */
+       poll 契约（executor.h）：
+         OK        → count ∈ [0, max]
+         OVERFLOW  → count == max（已填满，仍有剩余）
+         ARG       → count == 0（参数错误，不交付数据）
+         INTERNAL  → count == 0（内部错误，不交付数据）
+       计数规则（同一异常只计一次）：
+         ARG/INTERNAL 本身 → poll_error_count++；
+         count 违反契约 → contract_error_count++，判定优先级为
+         count>max → (ARG/INTERNAL 且 count!=0) → (OVERFLOW 且 count!=max) → 未知状态码。 */
     for (poll_iters = 0u; poll_iters < APPLICATION_POLL_LIMIT; ++poll_iters) {
         ExecutorEvent ee;
         uint8_t count = 0u;
-        ExecutorPollStatus ps = app->exec->poll(app->exec_ctx, &ee, APPLICATION_POLL_MAX, &count, now_ms);
+        ExecutorPollStatus ps;
+        uint8_t is_poll_err;
+        uint8_t is_contract;
 
-        /* count 超出 max：无论状态码，都是执行器契约违反，fail-closed */
+        ps = app->exec->poll(app->exec_ctx, &ee, APPLICATION_POLL_MAX, &count, now_ms);
+
+        is_poll_err = (ps == EXEC_POLL_ERR_INTERNAL || ps == EXEC_POLL_ERR_ARG) ? 1u : 0u;
+        is_contract = 0u;
+
         if (count > APPLICATION_POLL_MAX) {
-            app->err.contract_error_count++;
-            raise_executor_error(app, now_ms);
-            break;
+            is_contract = 1u;                          /* 无论状态码，count>max 即契约违反 */
+        } else if (is_poll_err) {
+            is_contract = (count != 0u) ? 1u : 0u;     /* ARG/INTERNAL 不应交付数据 */
+        } else if (ps == EXEC_POLL_ERR_OVERFLOW) {
+            is_contract = (count != APPLICATION_POLL_MAX) ? 1u : 0u;
+        } else if (ps != EXEC_POLL_OK) {
+            is_contract = 1u;                          /* 未知状态码 */
         }
-        if (ps == EXEC_POLL_ERR_INTERNAL || ps == EXEC_POLL_ERR_ARG) {
+
+        if (is_poll_err) {
             app->err.poll_error_count++;
+        }
+        if (is_contract) {
+            app->err.contract_error_count++;
+        }
+
+        if (is_poll_err || is_contract) {
+            /* 异常：不得处理该条不可信事件，统一进入 TaskState FAULT */
             raise_executor_error(app, now_ms);
             break;
         }
+
         if (ps == EXEC_POLL_OK) {
             if (count == 1u) {
                 enqueue_executor_event(app, &ee);
@@ -512,21 +538,10 @@ Application_Status Application_Tick(ApplicationContext *app, uint32_t now_ms)
             }
             break;   /* count==0 无事件，或 count==1 已交付最后一条 */
         }
-        if (ps == EXEC_POLL_ERR_OVERFLOW) {
-            if (count != APPLICATION_POLL_MAX) {
-                /* OVERFLOW 却未填满 max：契约违反 */
-                app->err.contract_error_count++;
-                raise_executor_error(app, now_ms);
-                break;
-            }
-            enqueue_executor_event(app, &ee);
-            drain_queue(app, now_ms);
-            continue;   /* 还有下一条，继续 poll */
-        }
-        /* 未知状态码：不得静默忽略 */
-        app->err.contract_error_count++;
-        raise_executor_error(app, now_ms);
-        break;
+        /* 合法 OVERFLOW：count==max，已交付 1 条，继续 poll */
+        enqueue_executor_event(app, &ee);
+        drain_queue(app, now_ms);
+        continue;
     }
 
     /* 4. 超时检查 */
