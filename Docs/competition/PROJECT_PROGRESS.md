@@ -19,14 +19,14 @@
 
 ## 1. 当前总体状态
 
-**当前阶段：阶段 3——纯软件基础模块（进行中；首个任务码模块已实现并完成本轮代码审查）**
+**当前阶段：阶段 3——纯软件基础模块（进行中；任务码/任务数据/任务状态机/Application 层已实现，完成 A2、A2-R1、A2-R2、A2-R2.1 四轮代码审查与修复，但仍有未解决问题）**
 
 | 阶段 | 内容 | 当前状态 | 说明 |
 |---|---|---|---|
 | 阶段 0 | 资料与硬件事实核查 | 持续进行 | 已有硬件清单；后续按当前任务逐项补充，不要求一次性查完 |
 | 阶段 1 | 最小 MCU 工程建立 | 已完成（软件侧） | VGT6 工程已建立，时钟配置完成，Debug/Release 构建通过 |
 | 阶段 2 | 底层硬件验证 | 待硬件验证 | SWD 引脚的软件配置已检查；尚未完成实物接线、上电、下载和外设实测 |
-| 阶段 3 | 纯软件基础模块 | 进行中 | 任务码解析与校验模块已实现；本轮代码审查通过，后续仍需按模块逐项推进 |
+| 阶段 3 | 纯软件基础模块 | 进行中 | TaskCode/TaskData/TaskState/Application+Executor(PC 模拟) 已实现并完成 A2~A2-R2.1 审查修复；仍未硬件验证、main.c 未接入运行期、真实执行器未实现 |
 | 阶段 4 | 底盘闭环与车道约束 | 待开始 | 依赖真实底盘、电机和反馈器件确认 |
 | 阶段 5 | 机械臂与本体承载流程 | 待开始 | 依赖实际机械结构和执行器确认 |
 | 阶段 6 | 感知、定位与动态原料区 | 待开始 | 依赖实际视觉/传感器方案和标定条件 |
@@ -63,7 +63,7 @@
 
 ### 当前第一个模块：任务码解析与校验
 
-状态：**首个模块已实现；本轮源码与修复 Diff 审查通过。PC 测试、Debug/Release 构建通过情况依据 Agent 报告；尚未进行硬件验证，也尚未接入 Application。**
+状态：**首个模块（任务码）已实现；后续 TaskData/TaskState/Application+Executor(PC 模拟) 也已实现，并经 A2、A2-R1、A2-R2、A2-R2.1 审查与修复。Application 层已接入 TaskCode/TaskData/TaskState，但 Application 尚未接入 `main.c` 运行期；尚未进行硬件验证。**
 
 计划步骤：
 1. 阅读比赛规则和工程规划中任务码的正式描述。
@@ -115,11 +115,9 @@
 ### 后续候选模块
 
 以下仅为阶段 3 规划中的候选项，不表示已经开始或完成；实际顺序按依赖关系和当前需要调整：
-- 任务数据结构及明确的颜色映射。
-- 统计与计数逻辑。
-- 任务状态机及 PC 模拟测试。
 - 通信协议纯解析与校验逻辑。
 - 不依赖具体底盘类型的通用数学部分。
+- （已实现：任务码解析校验、任务数据模型、任务状态机与 PC 模拟测试 —— 见 A2 及 A2-R1/R2/R2.1 记录。）
 
 ## 4. 按需核对硬件与引脚的执行规则
 
@@ -338,3 +336,103 @@
 - 等待用户审查本轮实现与 diff。
 - 环境具备（build 目录权限修复或换构建目录）后补做 MCU Debug/Release 官方全量构建。
 - 硬件确认后再实现真实执行器与运行期接入 `main.c`（本轮未改 `main.c`）。
+
+---
+
+### 2026-12-10：阶段三 A2-R1——Application 最小范围修复
+
+**提交：`2475a48`**
+
+**目标**
+- 依据 A2 首轮审查，做最小范围修复，不重构 Application，不扩大硬件接入范围。
+
+**本次完成**
+- `Application_Init` 重叠检查顺序：app/cfg 重叠检查提前到解引用 `cfg->exec` / 执行器函数指针之前，重叠立即返回 `APPLICATION_ERR_CFG_INVALID`；保留原错误分类与 ContextInit/magic 机制。
+- Poll 契约校验（max=1）：明确 count 合法范围；`count > max`、`OVERFLOW + count!=max`、未知状态码识别为执行器契约违反并请求安全停止；异常时记录错误；STOP 失败记录 `stop_fail_count`；不复制 TaskState 故障状态机。
+- PC 模拟执行器在途生命周期：`start_async` 拒绝覆盖仍有效的在途动作；动作完成/失败/取消后清除在途簿记；session_id/request_id/action 原样回传；重复/迟到回执仍可由低层 `InjectRaw` 构造；不引入全局运行状态。
+- 新增 ABORT 集成测试：在途 MOVE 时触发 ABORT → FAULT(ABORT)、STOP 被调用、在途清理语义、迟到完成事件不能推进、STOP 失败计数；明确“软件 STOP ≠ 物理急停”。
+
+**文件变更**
+- `VGT6/Application/application.c`、`executor_pc_sim.c`、`executor_pc_sim.h`、`tests/application/test_application.c`。
+
+**测试与构建（依据 Agent 报告）**
+- Application PC：`checks=455 failures=0`。
+- 既有 PC：TaskState `2138`、TaskData `88`、TaskCode `138`，全部 0 failures。
+- ARM 手动编译 application.c 等通过；官方 CMake 构建受环境限制未完成。
+
+**硬件验证**
+- 未涉及。
+
+**下一步**
+- 等待 A2-R2 审查（不可恢复 Poll 异常须进入 TaskState 正式 FAULT）。
+
+---
+
+### 2026-12-10：阶段三 A2-R2——不可恢复执行器异常统一进入 TaskState FAULT
+
+**提交：`b2fd525`**
+
+**目标**
+- 修复 A2-R1 审查问题：Application 检测到 Poll 契约违反/不可恢复错误后只调用 `stop()`，未进入 TaskState 正式故障、未阻止后续 START。本轮统一由 TaskState 管理故障。
+
+**本次完成**
+- TaskState 最小扩展：新增 `TASK_EVENT_EXECUTOR_ERROR` 与 `TASK_FAULT_EXECUTOR_ERROR`（与 ABORT、QR_RETRY_EXHAUSTED、RULE_NOT_CONFIRMED 区分，不复用）。
+- 新增事件处理：`enter_fault(TASK_FAULT_EXECUTOR_ERROR)` → 清 outstanding、置 FAULT、输出 STOP + DISPLAY(FAULT)。
+- Application：poll 异常统一经新增 `raise_executor_error()` 注入 `TASK_EVENT_EXECUTOR_ERROR`，由 TaskState 进入正式 FAULT，动作经 `dispatch_actions` 分发；删除 `request_safe_stop`；保留 `poll_error_count`/`contract_error_count` 分类；STOP 失败记 `stop_fail_count`。
+- 终态语义：FAULT 下 START 被拒、迟到完成回执 stale、重复错误事件不覆盖故障信息、后续 Tick 不解除故障。Application 未另建故障状态机。
+
+**文件变更**
+- `VGT6/Modules/task_state/task_state.h/.c`、`VGT6/Application/application.c`、`tests/task_state/test_task_state.c`、`tests/application/test_application.c`。
+
+**测试与构建（依据 Agent 报告）**
+- TaskState `2183`、Application `541`、TaskData `88`、TaskCode `138`，全部 0 failures。
+- ARM 手动编译 application.c/task_state.c/task_data.c/task_code.c 通过；手动全量链接 Debug/Release 均产出 `VGT6.elf`。
+
+**硬件验证**
+- 未涉及。
+
+**下一步**
+- 等待 A2-R2.1（在途 MOVE 期间 Poll 异常集成测试 + ARG/INTERNAL count 契约检查）。
+
+---
+
+### 2026-12-10：阶段三 A2-R2.1——测试加固
+
+**提交：`0dc1772`**
+
+**目标**
+- 处理 A2-R2 审查发现的两个问题：缺在途 MOVE 期间 Poll 异常集成测试；ARG/INTERNAL 未检查 count==0。
+
+**本次完成**
+- 新增在途 MOVE 期间 Poll 异常 Application 集成测试（`test_poll_anomaly_during_move` 等）：MOVE_TO_QR 在途时注入 INTERNAL/契约异常，验证 FAULT(EXECUTOR_ERROR)、outstanding 清理、STOP、STOP 失败计数、后续 START 拒绝、后续 Tick 不解除、迟到 MOVE_DONE 被 stale 拒绝。
+- Poll count 契约：ARG/INTERNAL 必须 count==0，非 0 视为契约违反；计数规则固定——ARG/INTERNAL 本身 → `poll_error_count++`，count 违反契约 → `contract_error_count++`（优先级 count>max → ARG/INTERNAL count!=0 → OVERFLOW count!=max → 未知状态码），同一异常只计一次；异常 poll 数据不入队、不当普通事件处理。
+- PC 模拟执行器新增 `poll_force_event` 注入载荷（用于“异常 poll 数据不被处理”测试）。
+
+**文件变更**
+- `VGT6/Application/application.c`、`executor_pc_sim.c`、`executor_pc_sim.h`、`tests/application/test_application.c`。
+
+**测试与构建（依据 Agent 报告）**
+- Application `693`、TaskState `2183`、TaskData `88`、TaskCode `138`，全部 0 failures。
+- ARM 手动编译 application.c（Debug/Release）通过、无警告；官方 CMake 构建未完成。
+
+**硬件验证**
+- 未涉及。
+
+**下一步**
+- 等待用户审查；后续按阶段 3 计划推进。
+
+---
+
+### 仍未解决事项（截至 A2-R2.1）
+
+以下事项未被 A2-R2.1 审查通过所解决，不得据此将整个 A2 或阶段三标记为完成：
+
+1. 官方 CMake Debug/Release 完整构建尚未在正常工程环境中完成验证（本轮及此前多轮均受环境限制，仅有手动 ARM 编译/链接作为等价验证）。
+2. `main.c` 尚未完成 Application 的运行期接入；`application.c` 虽已进入固件构建目标，但 `main.c` 未调用 Application（已按实际源码核对）。
+3. 真实执行器 `executor_real` 尚未实现；PC simulator 不能替代真实执行器。
+4. BSP、HAL 外设接入和真实硬件自检尚待硬件资料与实物验证。
+5. `classify_state_status()` 默认分支直接调用 `stop()`，没有检查返回值并累计 `stop_fail_count`。这是独立遗留问题，不属于 A2-R2.1 已修复范围（A2-R2.1 只修复了 Poll 异常路径）。
+6. pending 真实比赛执行许可仍须按已确认规则处理，默认安全策略（BLOCK）不能擅自放宽。
+7. 硬件引脚、时钟、器件和接口未知项，继续按实际证据维护。
+
+**测试结果性质说明**：上表（Application 693 / TaskState 2183 / TaskData 88 / TaskCode 138）及 ARM 手动编译结果均为本轮 Agent 报告，不代表独立审查者亲自运行的结果；PC 测试不等同于硬件验证，手动 ARM 单文件/全量编译链接不等同于官方 CMake 构建通过。
