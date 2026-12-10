@@ -166,6 +166,23 @@ static void test_cfg_app_overlap(void)
     CHECK(Application_Init(&app, cfg, 1u, 0u) == APPLICATION_ERR_CFG_INVALID);
 }
 
+static void test_cfg_app_overlap_bad_exec(void)
+{
+    ApplicationContext app;
+    ApplicationConfig *cfg;
+    ExecutorPcSim sim;
+
+    /* cfg 与 app 重叠，且重叠区域内放置无效执行器指针：
+       重叠检查必须先于 cfg->exec / 执行器函数指针解引用，返回 CFG_INVALID，
+       而非崩溃或误报 NULL_EXEC。 */
+    Application_ContextInit(&app);
+    cfg = (ApplicationConfig *)&app;
+    cfg->exec = (const ApplicationExecutor *)(uintptr_t)0xDEADBEEFu;
+    cfg->exec_ctx = &sim;
+    cfg->pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, cfg, 1u, 0u) == APPLICATION_ERR_CFG_INVALID);
+}
+
 /* ------------------------------------------------------------------ */
 /* 2. 自检                                                           */
 /* ------------------------------------------------------------------ */
@@ -728,6 +745,131 @@ static void test_poll_internal_error(void)
     CHECK(sim.stop_count >= 1u);   /* 安全停止 */
 }
 
+/* ------------------------------------------------------------------ */
+/* 8b. poll 契约校验（max=1）                                          */
+/* ------------------------------------------------------------------ */
+static void test_poll_count_exceeds_max(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.poll_force_once = 1u;
+    sim.poll_force_status = EXEC_POLL_OK;
+    sim.poll_force_count = 2u;   /* max=1：count>max 为契约违反 */
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
+    CHECK(sim.stop_count >= 1u);
+}
+
+static void test_poll_overflow_zero_count(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.poll_force_once = 1u;
+    sim.poll_force_status = EXEC_POLL_ERR_OVERFLOW;
+    sim.poll_force_count = 0u;   /* OVERFLOW 却 count=0：契约违反 */
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
+    CHECK(sim.stop_count >= 1u);
+}
+
+static void test_poll_unknown_status(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.poll_force_once = 1u;
+    sim.poll_force_status = (ExecutorPollStatus)99;   /* 未知状态码 */
+    sim.poll_force_count = 0u;
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
+    CHECK(sim.stop_count >= 1u);
+}
+
+static void test_poll_ok_zero_count(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 无注入事件 → OK + count=0，正常空轮询，不触发错误/停止 */
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_IDLE);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 0u);
+    CHECK(Application_GetStatus(&app).err.poll_error_count == 0u);
+    CHECK(sim.stop_count == 0u);
+}
+
+static void test_poll_ok_one_count(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 注入 1 个自发事件 → OK + count=1，正常交付，不触发契约错误 */
+    ExecutorPcSim_InjectItemDropped(&sim);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ITEM_DROPPED);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 0u);
+    CHECK(Application_GetStatus(&app).err.poll_error_count == 0u);
+}
+
+static void test_poll_overflow_one_count(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 注入 2 个事件 → 首次 OVERFLOW + count=1（合法），全部消费 */
+    ExecutorPcSim_InjectItemDropped(&sim);
+    ExecutorPcSim_InjectItemDropped(&sim);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(sim.qcount == 0u);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 0u);
+    CHECK(Application_GetStatus(&app).err.poll_error_count == 0u);
+}
+
+static void test_poll_contract_stop_fail(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.stop_fail = 1u;
+    sim.poll_force_once = 1u;
+    sim.poll_force_status = EXEC_POLL_ERR_OVERFLOW;
+    sim.poll_force_count = 0u;
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).err.contract_error_count == 1u);
+    CHECK(Application_GetStatus(&app).err.stop_fail_count >= 1u);
+}
+
 static void test_burst_events_no_loss(void)
 {
     ApplicationContext app;
@@ -849,6 +991,66 @@ static void test_abort_all_clears_inflight(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* 11. ABORT 集成（软件停止请求，非物理急停）                          */
+/* ------------------------------------------------------------------ */
+static void test_abort_during_move(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    ExecutorEvent ev;
+    Application_Snapshot snap;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);   /* MOVE_TO_QR，在途 MOVE，request_id=1 */
+    CHECK(sim.in_flight == 1u);
+    CHECK(app.state.outstanding_action == TASK_ACTION_MOVE);
+    CHECK(app.state.outstanding_request_id == 1u);
+
+    /* 在途 MOVE 时触发 ABORT：这是软件停止当前动作的请求，不是物理急停/断电 */
+    CHECK(Application_PostEvent(&app, TASK_EVENT_ABORT) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+
+    snap = Application_GetStatus(&app);
+    CHECK(snap.state == TASK_STATE_FAULT);
+    CHECK(snap.fault_info.fault == TASK_FAULT_ABORT);
+    CHECK(sim.stop_count >= 1u);                     /* STOP 请求被调用 */
+    /* 在途动作清理语义：TaskState 清空在途簿记 */
+    CHECK(app.state.outstanding_request_id == 0u);
+    CHECK(app.state.outstanding_action == TASK_ACTION_NONE);
+
+    /* 迟到完成事件：不能使状态机继续推进 */
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = TASK_ACTION_MOVE;
+    ev.session_id = 1u;
+    ev.request_id = 1u;
+    ExecutorPcSim_InjectRaw(&sim, &ev);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ABORT);
+}
+
+static void test_abort_during_move_stop_fail(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);   /* 在途 MOVE */
+
+    sim.stop_fail = 1u;
+    CHECK(Application_PostEvent(&app, TASK_EVENT_ABORT) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ABORT);
+    CHECK(Application_GetStatus(&app).err.stop_fail_count >= 1u);
+}
+
+/* ------------------------------------------------------------------ */
 /* 10. 内存 / 值拷贝 / GetStatus                                      */
 /* ------------------------------------------------------------------ */
 static void test_start_async_value_copy(void)
@@ -875,6 +1077,75 @@ static void test_start_async_value_copy(void)
     CHECK(ev.action == TASK_ACTION_MOVE);
     CHECK(ev.session_id == 0x1234u);
     CHECK(ev.request_id == 42u);
+}
+
+/* ------------------------------------------------------------------ */
+/* 10b. PC 模拟执行器在途生命周期                                      */
+/* ------------------------------------------------------------------ */
+static void test_sim_inflight_lifecycle(void)
+{
+    ExecutorPcSim sim;
+    TaskAction a;
+    ExecutorEvent ev;
+    uint8_t count = 0u;
+
+    ExecutorPcSim_Init(&sim);
+
+    /* 首次 start_async 成功 */
+    memset(&a, 0, sizeof(a));
+    a.id = TASK_ACTION_MOVE;
+    a.session_id = 7u;
+    a.request_id = 1u;
+    a.zone = TASK_ZONE_QR;
+    CHECK(ExecutorPcSim_Executor.start_async(&sim, &a) == 0);
+    CHECK(sim.in_flight == 1u);
+
+    /* 在途仍有效：再次 start_async 被拒绝，且不覆盖原动作 */
+    memset(&a, 0, sizeof(a));
+    a.id = TASK_ACTION_PICK;
+    a.session_id = 7u;
+    a.request_id = 2u;
+    CHECK(ExecutorPcSim_Executor.start_async(&sim, &a) == -1);
+    CHECK(sim.in_flight == 1u);
+    CHECK(sim.inflight.id == TASK_ACTION_MOVE);
+    CHECK(sim.inflight.request_id == 1u);
+
+    /* 完成：清除在途，回传保持 session_id/request_id/action 原样 */
+    ExecutorPcSim_InjectActionDone(&sim);
+    CHECK(sim.in_flight == 0u);
+    count = 0u;
+    CHECK(ExecutorPcSim_Executor.poll(&sim, &ev, 1u, &count, 0u) == EXEC_POLL_OK);
+    CHECK(count == 1u);
+    CHECK(ev.id == EXEC_EVT_ACTION_DONE);
+    CHECK(ev.action == TASK_ACTION_MOVE);
+    CHECK(ev.session_id == 7u);
+    CHECK(ev.request_id == 1u);
+
+    /* 完成后可再次启动 */
+    memset(&a, 0, sizeof(a));
+    a.id = TASK_ACTION_PICK;
+    a.session_id = 7u;
+    a.request_id = 2u;
+    CHECK(ExecutorPcSim_Executor.start_async(&sim, &a) == 0);
+    CHECK(sim.in_flight == 1u);
+
+    /* 失败：清除在途，回传 reason/action/request 原样 */
+    ExecutorPcSim_InjectActionFailed(&sim, (uint8_t)TASK_FAIL_SENSOR);
+    CHECK(sim.in_flight == 0u);
+    count = 0u;
+    CHECK(ExecutorPcSim_Executor.poll(&sim, &ev, 1u, &count, 0u) == EXEC_POLL_OK);
+    CHECK(count == 1u);
+    CHECK(ev.id == EXEC_EVT_ACTION_FAILED);
+    CHECK(ev.action == TASK_ACTION_PICK);
+    CHECK(ev.session_id == 7u);
+    CHECK(ev.request_id == 2u);
+    CHECK(ev.reason == (uint8_t)TASK_FAIL_SENSOR);
+
+    /* 取消（abort_all）：清除在途，之后可再次启动 */
+    CHECK(ExecutorPcSim_Executor.start_async(&sim, &a) == 0);
+    CHECK(sim.in_flight == 1u);
+    CHECK(ExecutorPcSim_Executor.abort_all(&sim) == 0);
+    CHECK(sim.in_flight == 0u);
 }
 
 static void test_getstatus_value_copy(void)
@@ -953,6 +1224,7 @@ int main(void)
     test_context_and_init_errors();
     test_init_policy_unknown();
     test_cfg_app_overlap();
+    test_cfg_app_overlap_bad_exec();
     test_self_test_pass();
     test_self_test_fail();
     test_self_test_error();
@@ -980,13 +1252,23 @@ int main(void)
     test_queue_full();
     test_poll_overflow();
     test_poll_internal_error();
+    test_poll_count_exceeds_max();
+    test_poll_overflow_zero_count();
+    test_poll_unknown_status();
+    test_poll_ok_zero_count();
+    test_poll_ok_one_count();
+    test_poll_overflow_one_count();
+    test_poll_contract_stop_fail();
     test_burst_events_no_loss();
     test_start_async_fail_closes_loop();
     test_action_failed_wrong_action_rejected();
     test_action_failed_reason_passthrough();
     test_stop_fail_recorded();
     test_abort_all_clears_inflight();
+    test_abort_during_move();
+    test_abort_during_move_stop_fail();
     test_start_async_value_copy();
+    test_sim_inflight_lifecycle();
     test_getstatus_value_copy();
     test_now_ms_wrap();
 

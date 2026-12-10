@@ -26,6 +26,13 @@ static void sim_q_push(ExecutorPcSim *s, const ExecutorEvent *ev)
     s->qcount++;
 }
 
+/* 清除在途动作簿记（完成/失败/取消后调用） */
+static void sim_clear_inflight(ExecutorPcSim *s)
+{
+    s->in_flight = 0;
+    memset(&s->inflight, 0, sizeof(s->inflight));
+}
+
 /* -------------------------------------------------------------------------
  * 回调实现
  */
@@ -52,7 +59,7 @@ static int sim_deinit(void *ctx)
         return -1;
     }
     s->inited = 0;
-    s->in_flight = 0;
+    sim_clear_inflight(s);
     s->qhead = 0;
     s->qtail = 0;
     s->qcount = 0;
@@ -75,6 +82,10 @@ static int sim_start_async(void *ctx, const TaskAction *a)
         return -1;
     }
     if (s->start_async_fail) {
+        return -1;
+    }
+    /* 在途动作仍有效：拒绝覆盖，而非无条件覆写 */
+    if (s->in_flight) {
         return -1;
     }
     s->inflight = *a;          /* 完整值拷贝，不引用 a */
@@ -129,6 +140,12 @@ static ExecutorPollStatus sim_poll(void *ctx, ExecutorEvent *out, uint8_t max,
         return EXEC_POLL_ERR_ARG;
     }
     *count = 0u;
+    if (s->poll_force_once) {
+        s->poll_force_once = 0;
+        memset(out, 0, sizeof(*out));   /* 防御：交付路径不读未初始化事件 */
+        *count = s->poll_force_count;
+        return s->poll_force_status;
+    }
     if (s->poll_internal_error) {
         s->poll_internal_error = 0;
         return EXEC_POLL_ERR_INTERNAL;
@@ -168,7 +185,7 @@ static int sim_abort_all(void *ctx)
     if (s->abort_all_fail) {
         return -1;
     }
-    s->in_flight = 0;
+    sim_clear_inflight(s);
     s->abort_all_count++;
     return 0;
 }
@@ -217,6 +234,7 @@ void ExecutorPcSim_InjectActionDone(ExecutorPcSim *sim)
     ev.session_id = sim->inflight.session_id;
     ev.request_id = sim->inflight.request_id;
     sim_q_push(sim, &ev);
+    sim_clear_inflight(sim);   /* 完成：清除在途簿记 */
 }
 
 void ExecutorPcSim_InjectActionFailed(ExecutorPcSim *sim, uint8_t reason)
@@ -232,6 +250,7 @@ void ExecutorPcSim_InjectActionFailed(ExecutorPcSim *sim, uint8_t reason)
     ev.request_id = sim->inflight.request_id;
     ev.reason = reason;
     sim_q_push(sim, &ev);
+    sim_clear_inflight(sim);   /* 失败：清除在途簿记 */
 }
 
 void ExecutorPcSim_InjectQrDecoded(ExecutorPcSim *sim, const char *code)
@@ -250,6 +269,7 @@ void ExecutorPcSim_InjectQrDecoded(ExecutorPcSim *sim, const char *code)
         ev.qr_code[TASKCODE_TEXT_LEN] = '\0';
     }
     sim_q_push(sim, &ev);
+    sim_clear_inflight(sim);   /* READ_QR 完成：清除在途簿记 */
 }
 
 void ExecutorPcSim_InjectQrFailed(ExecutorPcSim *sim)
@@ -264,6 +284,7 @@ void ExecutorPcSim_InjectQrFailed(ExecutorPcSim *sim)
     ev.session_id = sim->inflight.session_id;
     ev.request_id = sim->inflight.request_id;
     sim_q_push(sim, &ev);
+    sim_clear_inflight(sim);   /* READ_QR 失败：清除在途簿记 */
 }
 
 void ExecutorPcSim_InjectItemDropped(ExecutorPcSim *sim)

@@ -11,6 +11,8 @@
 #define APPLICATION_DRAIN_LIMIT 32u
 /* poll 上限：单在途 + 少量自发事件，4 已足够。 */
 #define APPLICATION_POLL_LIMIT  4u
+/* poll 单次最多取出的事件数（executor.h 契约：count ∈ [0, max]）。 */
+#define APPLICATION_POLL_MAX    1u
 
 /* -------------------------------------------------------------------------
  * 重叠检测：与 task_state.c 的 ranges_overlap 同法。
@@ -118,6 +120,17 @@ static void classify_state_status(ApplicationContext *app, TaskState_Status st)
         app->err.contract_error_count++;
         app->exec->stop(app->exec_ctx);
         break;
+    }
+}
+
+/* -------------------------------------------------------------------------
+ * 请求执行器安全停止（软件停止当前物理动作，非物理急停/断电）。
+ * 失败时记录 stop_fail_count，绝不静默忽略。
+ */
+static void request_safe_stop(ApplicationContext *app)
+{
+    if (app->exec->stop(app->exec_ctx) != 0) {
+        app->err.stop_fail_count++;
     }
 }
 
@@ -343,6 +356,11 @@ Application_Status Application_Init(ApplicationContext *app,
     if (cfg == NULL) {
         return APPLICATION_ERR_NULL_CFG;
     }
+    /* 重叠检查须在解引用 cfg->exec / 执行器函数指针之前完成，
+       避免 cfg 与 app 重叠时读到损坏的函数指针表而误调用/崩溃。 */
+    if (ranges_overlap(app, sizeof(*app), cfg, sizeof(*cfg))) {
+        return APPLICATION_ERR_CFG_INVALID;
+    }
     if (cfg->exec == NULL) {
         return APPLICATION_ERR_NULL_EXEC;
     }
@@ -358,9 +376,6 @@ Application_Status Application_Init(ApplicationContext *app,
     }
     if (app->magic != APPLICATION_MAGIC) {
         return APPLICATION_ERR_NOT_INIT;   /* 未 ContextInit */
-    }
-    if (ranges_overlap(app, sizeof(*app), cfg, sizeof(*cfg))) {
-        return APPLICATION_ERR_CFG_INVALID;
     }
 
     /* 重初始化：先结束旧执行器生命周期；deinit 失败则不得开始新会话 */
@@ -459,25 +474,47 @@ Application_Status Application_Tick(ApplicationContext *app, uint32_t now_ms)
     /* 2. 先排空队列（保证 poll 前队列有空间） */
     drain_queue(app, now_ms);
 
-    /* 3. 逐条 poll（max=1），poll 前排空 → 不会满 */
+    /* 3. 逐条 poll（max=1），poll 前排空 → 不会满。
+       poll 契约（executor.h）：OK → count∈[0,max]；OVERFLOW → count==max；
+       ARG/INTERNAL → 不交付数据(count==0)；未知状态码按契约违反处理。 */
     for (poll_iters = 0u; poll_iters < APPLICATION_POLL_LIMIT; ++poll_iters) {
         ExecutorEvent ee;
         uint8_t count = 0u;
-        ExecutorPollStatus ps = app->exec->poll(app->exec_ctx, &ee, 1u, &count, now_ms);
+        ExecutorPollStatus ps = app->exec->poll(app->exec_ctx, &ee, APPLICATION_POLL_MAX, &count, now_ms);
 
-        if (ps == EXEC_POLL_ERR_INTERNAL || ps == EXEC_POLL_ERR_ARG) {
-            app->err.poll_error_count++;
-            app->exec->stop(app->exec_ctx);
+        /* count 超出 max：无论状态码，都是执行器契约违反，fail-closed */
+        if (count > APPLICATION_POLL_MAX) {
+            app->err.contract_error_count++;
+            request_safe_stop(app);
             break;
         }
-        if (count == 1u) {
-            enqueue_executor_event(app, &ee);
-            drain_queue(app, now_ms);
+        if (ps == EXEC_POLL_ERR_INTERNAL || ps == EXEC_POLL_ERR_ARG) {
+            app->err.poll_error_count++;
+            request_safe_stop(app);
+            break;
         }
         if (ps == EXEC_POLL_OK) {
-            break;   /* 无事件(count==0) 或已交付最后一条(count==1) */
+            if (count == 1u) {
+                enqueue_executor_event(app, &ee);
+                drain_queue(app, now_ms);
+            }
+            break;   /* count==0 无事件，或 count==1 已交付最后一条 */
         }
-        /* EXEC_POLL_ERR_OVERFLOW：还有下一条，继续 poll */
+        if (ps == EXEC_POLL_ERR_OVERFLOW) {
+            if (count != APPLICATION_POLL_MAX) {
+                /* OVERFLOW 却未填满 max：契约违反 */
+                app->err.contract_error_count++;
+                request_safe_stop(app);
+                break;
+            }
+            enqueue_executor_event(app, &ee);
+            drain_queue(app, now_ms);
+            continue;   /* 还有下一条，继续 poll */
+        }
+        /* 未知状态码：不得静默忽略 */
+        app->err.contract_error_count++;
+        request_safe_stop(app);
+        break;
     }
 
     /* 4. 超时检查 */

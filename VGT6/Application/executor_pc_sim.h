@@ -47,6 +47,9 @@ typedef struct ExecutorPcSim {
     uint8_t display_fail;
     uint8_t abort_all_fail;
     uint8_t poll_internal_error;  /* 一次性：下次 poll 返回 INTERNAL */
+    uint8_t poll_force_once;      /* 一次性：下次 poll 强制返回指定 status/count */
+    ExecutorPollStatus poll_force_status;
+    uint8_t poll_force_count;
 
     /* 内部状态 */
     uint8_t inited;
