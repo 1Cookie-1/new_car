@@ -118,7 +118,9 @@ static void classify_state_status(ApplicationContext *app, TaskState_Status st)
     default:
         /* 契约违反：记录并安全停止（fail-closed） */
         app->err.contract_error_count++;
-        app->exec->stop(app->exec_ctx);
+        if (app->exec->stop(app->exec_ctx) != 0) {
+            app->err.stop_fail_count++;
+        }
         break;
     }
 }
