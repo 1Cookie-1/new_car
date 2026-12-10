@@ -1,0 +1,16 @@
+
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "new_car",
+            "compileCommands": [
+                "${workspaceFolder}/../new_car_build/VGT6/Debug/compile_commands.json",
+                "${workspaceFolder}/../new_car_build/tests/application/compile_commands.json"
+            ],
+            "intelliSenseMode": "windows-gcc-x64",
+            "cStandard": "c11",
+            "cppStandard": "c++17"
+        }
+    ]
+}
