@@ -1,0 +1,289 @@
+/*
+ * executor_pc_sim.c
+ *
+ * PC 模拟执行器实现。详见 executor_pc_sim.h。
+ * 本文件仅用于 PC 软件测试，不进入 MCU 固件构建目标。
+ */
+#include "executor_pc_sim.h"
+
+#include <string.h>   /* memset, memcpy */
+
+/* -------------------------------------------------------------------------
+ * 内部队列（执行器侧事件暂存）
+ */
+static int sim_q_full(const ExecutorPcSim *s)
+{
+    return s->qcount >= SIM_EVENT_QUEUE_LEN;
+}
+
+static void sim_q_push(ExecutorPcSim *s, const ExecutorEvent *ev)
+{
+    if (sim_q_full(s)) {
+        return;   /* 测试脚本不应溢出；溢出即静默丢弃（仅测试替身行为） */
+    }
+    s->queue[s->qtail] = *ev;
+    s->qtail = (uint8_t)((s->qtail + 1u) % SIM_EVENT_QUEUE_LEN);
+    s->qcount++;
+}
+
+/* -------------------------------------------------------------------------
+ * 回调实现
+ */
+static int sim_init(void *ctx)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL) {
+        return -1;
+    }
+    if (s->init_fail) {
+        return -1;
+    }
+    s->inited = 1;
+    return 0;
+}
+
+static int sim_deinit(void *ctx)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL) {
+        return -1;
+    }
+    if (s->deinit_fail) {
+        return -1;
+    }
+    s->inited = 0;
+    s->in_flight = 0;
+    s->qhead = 0;
+    s->qtail = 0;
+    s->qcount = 0;
+    return 0;
+}
+
+static ExecSelfTestResult sim_self_test(void *ctx)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL) {
+        return EXEC_SELF_TEST_ERROR;
+    }
+    return s->self_test_result;
+}
+
+static int sim_start_async(void *ctx, const TaskAction *a)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL || a == NULL) {
+        return -1;
+    }
+    if (s->start_async_fail) {
+        return -1;
+    }
+    s->inflight = *a;          /* 完整值拷贝，不引用 a */
+    s->last_started = *a;
+    s->in_flight = 1;
+    s->start_async_count++;
+    return 0;
+}
+
+static int sim_stop(void *ctx)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL) {
+        return -1;
+    }
+    if (s->stop_fail) {
+        return -1;
+    }
+    s->stop_count++;
+    return 0;
+}
+
+static int sim_display(void *ctx, TaskDisplayKind kind, uint32_t ms, const char *text)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL) {
+        return -1;
+    }
+    if (s->display_fail) {
+        return -1;
+    }
+    s->last_display_kind = kind;
+    s->last_display_ms = ms;
+    if (text != NULL) {
+        memcpy(s->last_display_text, text, TASKCODE_TEXT_LEN);
+        s->last_display_text[TASKCODE_TEXT_LEN] = '\0';
+    } else {
+        s->last_display_text[0] = '\0';
+    }
+    s->display_count++;
+    return 0;
+}
+
+static ExecutorPollStatus sim_poll(void *ctx, ExecutorEvent *out, uint8_t max,
+                                   uint8_t *count, uint32_t now_ms)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    uint8_t delivered;
+
+    (void)now_ms;
+    if (s == NULL || out == NULL || count == NULL || max == 0u) {
+        return EXEC_POLL_ERR_ARG;
+    }
+    *count = 0u;
+    if (s->poll_internal_error) {
+        s->poll_internal_error = 0;
+        return EXEC_POLL_ERR_INTERNAL;
+    }
+    if (s->qcount == 0u) {
+        return EXEC_POLL_OK;
+    }
+    delivered = 0u;
+    while (s->qcount > 0u && delivered < max) {
+        out[delivered] = s->queue[s->qhead];
+        s->qhead = (uint8_t)((s->qhead + 1u) % SIM_EVENT_QUEUE_LEN);
+        s->qcount--;
+        delivered++;
+    }
+    *count = delivered;
+    if (s->qcount > 0u) {
+        return EXEC_POLL_ERR_OVERFLOW;
+    }
+    return EXEC_POLL_OK;
+}
+
+static uint8_t sim_read_start_request(void *ctx)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL) {
+        return 0u;
+    }
+    return s->start_request;
+}
+
+static int sim_abort_all(void *ctx)
+{
+    ExecutorPcSim *s = (ExecutorPcSim *)ctx;
+    if (s == NULL) {
+        return -1;
+    }
+    if (s->abort_all_fail) {
+        return -1;
+    }
+    s->in_flight = 0;
+    s->abort_all_count++;
+    return 0;
+}
+
+const ApplicationExecutor ExecutorPcSim_Executor = {
+    sim_init,
+    sim_deinit,
+    sim_self_test,
+    sim_start_async,
+    sim_stop,
+    sim_display,
+    sim_poll,
+    sim_read_start_request,
+    sim_abort_all,
+};
+
+/* -------------------------------------------------------------------------
+ * 公开脚本接口
+ */
+void ExecutorPcSim_Init(ExecutorPcSim *sim)
+{
+    if (sim == NULL) {
+        return;
+    }
+    memset(sim, 0, sizeof(*sim));
+    sim->self_test_result = EXEC_SELF_TEST_PASS;   /* 默认自检通过，测试可覆盖 */
+}
+
+void ExecutorPcSim_InjectRaw(ExecutorPcSim *sim, const ExecutorEvent *ev)
+{
+    if (sim == NULL || ev == NULL) {
+        return;
+    }
+    sim_q_push(sim, ev);
+}
+
+void ExecutorPcSim_InjectActionDone(ExecutorPcSim *sim)
+{
+    ExecutorEvent ev;
+    if (sim == NULL) {
+        return;
+    }
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = sim->inflight.id;
+    ev.session_id = sim->inflight.session_id;
+    ev.request_id = sim->inflight.request_id;
+    sim_q_push(sim, &ev);
+}
+
+void ExecutorPcSim_InjectActionFailed(ExecutorPcSim *sim, uint8_t reason)
+{
+    ExecutorEvent ev;
+    if (sim == NULL) {
+        return;
+    }
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_FAILED;
+    ev.action = sim->inflight.id;
+    ev.session_id = sim->inflight.session_id;
+    ev.request_id = sim->inflight.request_id;
+    ev.reason = reason;
+    sim_q_push(sim, &ev);
+}
+
+void ExecutorPcSim_InjectQrDecoded(ExecutorPcSim *sim, const char *code)
+{
+    ExecutorEvent ev;
+    if (sim == NULL) {
+        return;
+    }
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_QR_DECODED;
+    ev.action = sim->inflight.id;
+    ev.session_id = sim->inflight.session_id;
+    ev.request_id = sim->inflight.request_id;
+    if (code != NULL) {
+        memcpy(ev.qr_code, code, TASKCODE_TEXT_LEN);
+        ev.qr_code[TASKCODE_TEXT_LEN] = '\0';
+    }
+    sim_q_push(sim, &ev);
+}
+
+void ExecutorPcSim_InjectQrFailed(ExecutorPcSim *sim)
+{
+    ExecutorEvent ev;
+    if (sim == NULL) {
+        return;
+    }
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_QR_FAILED;
+    ev.action = sim->inflight.id;
+    ev.session_id = sim->inflight.session_id;
+    ev.request_id = sim->inflight.request_id;
+    sim_q_push(sim, &ev);
+}
+
+void ExecutorPcSim_InjectItemDropped(ExecutorPcSim *sim)
+{
+    ExecutorEvent ev;
+    if (sim == NULL) {
+        return;
+    }
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ITEM_DROPPED;
+    sim_q_push(sim, &ev);
+}
+
+void ExecutorPcSim_InjectAbort(ExecutorPcSim *sim)
+{
+    ExecutorEvent ev;
+    if (sim == NULL) {
+        return;
+    }
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ABORT;
+    sim_q_push(sim, &ev);
+}

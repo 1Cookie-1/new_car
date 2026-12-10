@@ -438,6 +438,19 @@ TaskState_Status TaskState_Event(TaskStateCtx *ctx, const TaskEvent *ev,
         }
         return TASK_STATUS_OK;
 
+    /* ============ QR_REJECTED（已识别但执行未许可） ============ */
+    case TASK_EVENT_QR_REJECTED:
+        s = check_ack(ctx, ev, TASK_ACTION_READ_QR);
+        if (s != TASK_STATUS_OK) {
+            return s;
+        }
+        if (ctx->state != TASK_STATE_READ_QR) {
+            return TASK_STATUS_ERR_WRONG_STATE;
+        }
+        clear_outstanding(ctx);
+        enter_fault(ctx, TASK_FAULT_RULE_NOT_CONFIRMED, now_ms, out);
+        return TASK_STATUS_OK;
+
     /* ============ PICK_DONE ============ */
     case TASK_EVENT_PICK_DONE:
         s = check_ack(ctx, ev, TASK_ACTION_PICK);

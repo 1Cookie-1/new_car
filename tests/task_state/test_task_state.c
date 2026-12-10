@@ -1237,6 +1237,68 @@ static void test_stack_no_color_match_advance(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* QR_REJECTED：已识别但执行未许可 → FAULT(RULE_NOT_CONFIRMED) */
+static void test_qr_rejected(void)
+{
+    TaskStateCtx c;
+    TaskStateCfg cfg;
+    TaskActionBatch out;
+    TaskEvent e;
+    uint32_t sid = 1u;
+    uint32_t rid;
+
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.qr_retry_max = 2u;
+
+    /* 到 READ_QR */
+    CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    e = ev_sys(TASK_EVENT_START, sid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    rid = ack1(&c, TASK_EVENT_MOVE_DONE, sid, out.actions[0].request_id,
+               TASK_STATE_READ_QR, TASK_ACTION_READ_QR);
+
+    /* 错误 request_id → STALE，不推进 */
+    e = ev_ack(TASK_EVENT_QR_REJECTED, sid, rid + 1u);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_ERR_STALE_EVENT);
+    CHECK(c.state == TASK_STATE_READ_QR);
+
+    /* 错误 session → STALE */
+    e = ev_ack(TASK_EVENT_QR_REJECTED, sid + 1u, rid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_ERR_STALE_EVENT);
+    CHECK(c.state == TASK_STATE_READ_QR);
+
+    /* 错误 action：在 MOVE_TO_QR 时发 QR_REJECTED（在途是 MOVE） */
+    {
+        TaskStateCtx c2;
+        CHECK(TaskState_Init(&c2, &cfg, sid, 0u) == TASK_STATUS_OK);
+        e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
+        CHECK(TaskState_Event(&c2, &e, 0u, &out) == TASK_STATUS_OK);
+        e = ev_sys(TASK_EVENT_START, sid);
+        CHECK(TaskState_Event(&c2, &e, 0u, &out) == TASK_STATUS_OK);
+        e = ev_ack(TASK_EVENT_QR_REJECTED, sid, 1u);   /* 在途是 MOVE */
+        CHECK(TaskState_Event(&c2, &e, 0u, &out) == TASK_STATUS_ERR_ACTION_MISMATCH);
+        CHECK(c2.state == TASK_STATE_MOVE_TO_QR);
+    }
+
+    /* 正确回执 → FAULT(RULE_NOT_CONFIRMED) + STOP + DISPLAY(FAULT) */
+    e = ev_ack(TASK_EVENT_QR_REJECTED, sid, rid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    CHECK(c.state == TASK_STATE_FAULT);
+    CHECK(c.fault == TASK_FAULT_RULE_NOT_CONFIRMED);
+    CHECK(c.outstanding_request_id == 0u);
+    CHECK(c.outstanding_action == TASK_ACTION_NONE);
+    CHECK(c.task_loaded == 0u);
+    CHECK(out.count == 2u);
+    CHECK(out.actions[0].id == TASK_ACTION_STOP);
+    CHECK(out.actions[0].request_id == 0u);
+    CHECK(out.actions[1].id == TASK_ACTION_DISPLAY);
+    CHECK(out.actions[1].display_kind == TASK_DISPLAY_FAULT);
+    CHECK(out.actions[1].request_id == 0u);
+}
+
+/* ------------------------------------------------------------------ */
 int main(void)
 {
     test_init();
@@ -1246,6 +1308,7 @@ int main(void)
     test_qr_retry();
     test_qr_retry_zero();
     test_qr_retry_max255();
+    test_qr_rejected();
     test_stack_no_color_match_entry();
     test_stack_no_color_match_advance();
     test_async_receipts();

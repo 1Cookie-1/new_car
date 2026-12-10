@@ -47,6 +47,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Modules/task_code/task_code.c
     Modules/task_data/task_data.c
     Modules/task_state/task_state.c
+    Application/application.c
 )
 
 # Add include paths
@@ -54,6 +55,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Modules/task_code
     Modules/task_data
     Modules/task_state
+    Application
 )
 
 # Add project symbols (macros)

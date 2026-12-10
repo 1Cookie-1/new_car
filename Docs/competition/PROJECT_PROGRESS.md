@@ -292,3 +292,49 @@
 - 硬件验证：未涉及。
 - 当前 `main.c` 尚未调用模块，Application 层运行期集成尚未完成。
 - 不得将构建通过表述为整车功能完成或硬件验证通过。
+
+---
+
+### 2026-12-10：阶段三 A2——Application 层、Executor 抽象与 PC 模拟执行器实现
+
+**目标**
+- 依据 A1-R3 设计实现纯软件 Application 层、Executor 抽象接口、PC 模拟执行器，完成 Application 层 PC 自动化测试，并把 TaskCode/TaskData/TaskState 接入 Application。
+- 完成用户授权的 TaskState 最小扩展：`TASK_EVENT_QR_REJECTED` 与 `TASK_FAULT_RULE_NOT_CONFIRMED`。
+
+**本次完成**
+- 新增 `VGT6/Application/executor.h`：Executor 抽象接口（`ApplicationExecutor` 函数指针表、`ExecutorEvent`、`ExecutorPollStatus`、`ExecSelfTestResult`）。
+- 新增 `VGT6/Application/application.h/.c`：Application 层（`Application_ContextInit/Init/PostEvent/Tick/GetStatus`；事件队列内嵌 TaskData 值载荷与原始码快照；session/request/action 三重边界校验；pending 门控；自检独立状态；错误观测计数）。
+- 新增 `VGT6/Application/executor_pc_sim.h/.c`：PC 模拟执行器（无全局态、`start_async` 值拷贝、脚本化注入成功/失败/QR/自检三态/overflow/internal error/ITEM_DROPPED/ABORT、各类失败注入）。
+- 新增 `tests/application/test_application.c` 与 `tests/application/CMakeLists.txt`：Application 层独立 PC 系统测试（独立构建，不进固件）。
+- 修改 `VGT6/Modules/task_state/task_state.h/.c`：最小扩展（仅上述两个枚举项 + `QR_REJECTED` 的 `check_ack→READ_QR→clear_outstanding→enter_fault(RULE_NOT_CONFIRMED)` 处理）。
+- 修改 `tests/task_state/test_task_state.c`：新增 `test_qr_rejected()`。
+- 修改 `VGT6/CMakeLists.txt`：固件目标加入 `Application/application.c` 与 `Application` 头文件目录（`executor_pc_sim.c` 不进固件）。
+
+**测试与构建（本轮实际执行）**
+- Application PC 测试：`checks=350 failures=0 ALL TESTS PASSED`（主机 GCC 直接编译运行）。
+- 既有 PC 测试：TaskCode `138`、TaskData `88`、TaskState `2138`，全部 `0 failures`。
+- ARM 直接编译（`arm-none-eabi-gcc -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -Wall -Wextra`）：`application.c`、`task_state.c`、`task_data.c`、`task_code.c` 均编译通过、无警告。
+- MCU 官方 CMake 构建（Debug/Release）：**官方 CMake/Ninja 构建受阻**（预存在 `VGT6/build` 目录归另一账户 SID ...-1003 所有、ACL 陈旧，进程无法写入 `CMakeCache.txt`/`.ninja_lock`；全新出树 configure 卡在 CMake「Detecting C compiler ABI info」，属沙箱匿名管道捕获限制；ACL 诊断脚本因缺少 `WRITE_DAC/WRITE_OWNER` 拒绝修复）。
+- **MCU 手动全量构建（等价验证）通过**：按工具链文件与 `cmake/stm32cubemx/CMakeLists.txt` 的完整源文件/头目录/宏，用 `arm-none-eabi-gcc` 直接编译全部源（24 个 .c + 1 个 .s）并链接，Debug/Release 均生成 `VGT6.elf` 与 `VGT6.map`；`application.o` 已进入链接（map 含 `Application_*` 符号）。
+  - Debug：Flash 5052 B，RAM 1584 B（与 2026-12-09 记录一致）。
+  - Release：Flash 3524 B，RAM 1584 B（与 2026-12-09 记录一致）。
+  - 注：`main.c` 尚未调用 Application，`--gc-sections` 会回收未被引用的 Application 代码，故 Flash/RAM 与上一轮一致，属预期。
+- `git diff --check` 通过（无空白错误）。
+
+**sizeof 实测**
+- host GCC：`TaskColor=4 TaskData=32 TaskEvent=24 TaskAction=24 TaskActionBatch=52 TaskStateCtx=208 ExecutorEvent=36 ApplicationQueuedEvent=64 ApplicationEventQueue=516 ApplicationContext=808 Application_Snapshot=84`。
+- ARM GCC（`arm-none-eabi-nm -S`）：`TaskColor=1 TaskData=12 TaskEvent=20 TaskAction=24 TaskActionBatch=52 TaskStateCtx=156 ExecutorEvent=32 ApplicationQueuedEvent=44 ApplicationEventQueue=356 ApplicationContext=576 Application_Snapshot=68`。
+- 关键差异：ARM EABI 默认短枚举（枚举按可容纳取值的最小整型分配，`TaskColor{1..6}` 为 1 字节），故 ARM 侧明显小于 host x86（枚举=int=4 字节）。A1-R3 报告中的静态推算按 x86 假设给出（如 TaskData=32），ARM 实测为 12；以本实测为准。
+
+**硬件验证**
+- 未涉及；未烧录、未上电、未进行任何真实硬件操作；未实现真实执行器、未接入 HAL。
+
+**遗留问题**
+- MCU 官方 CMake 链接构建因预存在 build 目录权限 + 沙箱管道限制受阻；本轮以「ARM 直接编译四个改动/新增源文件」作为 ARM 兼容性证据。
+- 真实执行器 `executor_real`、BSP、启动按键引脚、真实自检均待硬件确认后实现。
+- 真实比赛 pending 许可取值仍待用户/组委会确认（本轮实现为可配置 `ALLOW/BLOCK`，默认 fail-closed）。
+
+**下一步**
+- 等待用户审查本轮实现与 diff。
+- 环境具备（build 目录权限修复或换构建目录）后补做 MCU Debug/Release 官方全量构建。
+- 硬件确认后再实现真实执行器与运行期接入 `main.c`（本轮未改 `main.c`）。

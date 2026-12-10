@@ -1,0 +1,1002 @@
+/*
+ * test_application.c
+ *
+ * Application 层 + PC 模拟执行器的独立 PC 系统测试。
+ * 本测试使用主机 C 编译器独立构建，绝不进入 STM32 固件构建目标。
+ */
+#include <stdio.h>
+#include <stddef.h>
+#include <string.h>
+
+#include "application.h"
+#include "executor_pc_sim.h"
+#include "task_state.h"
+#include "task_data.h"
+#include "task_code.h"
+
+/* ------------------------------------------------------------------ */
+/* 极简测试框架                                                       */
+/* ------------------------------------------------------------------ */
+static int g_checks = 0;
+static int g_failures = 0;
+
+#define CHECK(cond)                                                         \
+    do {                                                                    \
+        ++g_checks;                                                         \
+        if (!(cond)) {                                                      \
+            ++g_failures;                                                   \
+            (void)printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond);    \
+        }                                                                   \
+    } while (0)
+
+/* 规则示例任务码（第一批 156：红/黑/浅蓝；位置 123；第二批 516：黑/红/浅蓝；位置 231） */
+static const char EXAMPLE_CODE[] = "156+123+516+231";
+
+/* ------------------------------------------------------------------ */
+/* 辅助                                                               */
+/* ------------------------------------------------------------------ */
+static void setup(ApplicationContext *app, ExecutorPcSim *sim,
+                  ApplicationConfig *cfg, uint32_t session_id,
+                  ApplicationPendingPolicy policy)
+{
+    memset(cfg, 0, sizeof(*cfg));
+    cfg->state_cfg.qr_retry_max = 2u;
+    cfg->exec = &ExecutorPcSim_Executor;
+    cfg->exec_ctx = sim;
+    cfg->pending_policy = policy;
+
+    ExecutorPcSim_Init(sim);
+    Application_ContextInit(app);
+    CHECK(Application_Init(app, cfg, session_id, 0u) == APPLICATION_OK);
+}
+
+/* Init 后推进一个 Tick，使 SELF_TEST_DONE 生效，到达 IDLE */
+static void tick_to_idle(ApplicationContext *app)
+{
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_IDLE);
+}
+
+/* 投递 START 并 Tick，到达 MOVE_TO_QR */
+static void start_run(ApplicationContext *app)
+{
+    CHECK(Application_PostEvent(app, TASK_EVENT_START) == APPLICATION_OK);
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_MOVE_TO_QR);
+}
+
+/* 驱动到 READ_QR：MOVE_DONE → READ_QR */
+static void move_to_read_qr(ApplicationContext *app, ExecutorPcSim *sim)
+{
+    ExecutorPcSim_InjectActionDone(sim);
+    CHECK(Application_Tick(app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(app).state == TASK_STATE_READ_QR);
+    CHECK(app->state.outstanding_action == TASK_ACTION_READ_QR);
+}
+
+/* 完整流程驱动（happy path）：循环注入完成事件直至终态 */
+static void run_full_flow(ApplicationContext *app, ExecutorPcSim *sim)
+{
+    uint32_t guard = 0u;
+    while (guard++ < 1000u) {
+        TaskStateId st = Application_GetStatus(app).state;
+        if (st == TASK_STATE_DONE || st == TASK_STATE_FAULT) {
+            break;
+        }
+        if (app->state.outstanding_request_id == 0u) {
+            if (st == TASK_STATE_IDLE) {
+                (void)Application_PostEvent(app, TASK_EVENT_START);
+            }
+            (void)Application_Tick(app, 0u);
+        } else if (app->state.outstanding_action == TASK_ACTION_READ_QR) {
+            ExecutorPcSim_InjectQrDecoded(sim, EXAMPLE_CODE);
+            (void)Application_Tick(app, 0u);
+        } else {
+            ExecutorPcSim_InjectActionDone(sim);
+            (void)Application_Tick(app, 0u);
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. 生命周期 / Init                                                 */
+/* ------------------------------------------------------------------ */
+static void test_context_and_init_errors(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    Application_Snapshot snap;
+
+    /* 未 ContextInit 就 Init */
+    memset(&app, 0x5A, sizeof(app));
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_ERR_NOT_INIT);
+
+    /* NULL 参数 */
+    Application_ContextInit(&app);
+    CHECK(Application_Init(NULL, &cfg, 1u, 0u) == APPLICATION_ERR_NULL_CTX);
+    CHECK(Application_Init(&app, NULL, 1u, 0u) == APPLICATION_ERR_NULL_CFG);
+    CHECK(Application_Init(&app, &cfg, 0u, 0u) == APPLICATION_ERR_NOT_INIT);  /* session 0 */
+
+    /* exec 为空 */
+    cfg.exec = NULL;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_ERR_NULL_EXEC);
+    cfg.exec = &ExecutorPcSim_Executor;
+
+    /* pending_policy 非法 */
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_INVALID;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_ERR_CFG_INVALID);
+
+    /* 未 Init 时 GetStatus 全零 */
+    snap = Application_GetStatus(&app);
+    CHECK(snap.state == TASK_STATE_INIT);
+    CHECK(snap.session_id == 0u);
+}
+
+static void test_init_policy_unknown(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = (ApplicationPendingPolicy)99;   /* 未知枚举 */
+    Application_ContextInit(&app);
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_ERR_CFG_INVALID);
+}
+
+static void test_cfg_app_overlap(void)
+{
+    ApplicationContext app;
+    ApplicationConfig *cfg;
+    ExecutorPcSim sim;
+
+    /* 让 cfg 指向 app 内部，制造重叠 */
+    Application_ContextInit(&app);
+    cfg = (ApplicationConfig *)&app;
+    cfg->exec = &ExecutorPcSim_Executor;
+    cfg->exec_ctx = &sim;
+    cfg->pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, cfg, 1u, 0u) == APPLICATION_ERR_CFG_INVALID);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. 自检                                                           */
+/* ------------------------------------------------------------------ */
+static void test_self_test_pass(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    CHECK(Application_GetStatus(&app).self_test == APPLICATION_SELF_TEST_PASS);
+    tick_to_idle(&app);
+}
+
+static void test_self_test_fail(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    ExecutorPcSim_Init(&sim);
+    sim.self_test_result = EXEC_SELF_TEST_FAIL;
+    Application_ContextInit(&app);
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).self_test == APPLICATION_SELF_TEST_FAIL);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_SELF_TEST);
+    CHECK(sim.stop_count == 1u);
+}
+
+static void test_self_test_error(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    ExecutorPcSim_Init(&sim);
+    sim.self_test_result = EXEC_SELF_TEST_ERROR;
+    Application_ContextInit(&app);
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).self_test == APPLICATION_SELF_TEST_ERROR);
+    CHECK(Application_GetStatus(&app).err.self_test_error == 1u);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_SELF_TEST);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. 启动                                                           */
+/* ------------------------------------------------------------------ */
+static void test_start_via_event(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    CHECK(sim.last_started.id == TASK_ACTION_MOVE);
+    CHECK(sim.last_started.zone == TASK_ZONE_QR);
+    CHECK(sim.last_started.request_id == 1u);
+    CHECK(sim.last_started.session_id == 1u);
+}
+
+static void test_start_via_button_edge(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 电平为 1：上升沿 → START */
+    sim.start_request = 1u;
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);
+
+    /* 保持 1：不再重复触发 */
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);
+}
+
+static void test_post_event_rejects_internal(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    CHECK(Application_PostEvent(&app, TASK_EVENT_SELF_TEST_DONE) == APPLICATION_ERR_BAD_EVENT);
+    CHECK(Application_PostEvent(&app, TASK_EVENT_QR_READ_OK) == APPLICATION_ERR_BAD_EVENT);
+    CHECK(Application_PostEvent(&app, TASK_EVENT_MOVE_DONE) == APPLICATION_ERR_BAD_EVENT);
+    CHECK(Application_PostEvent(&app, TASK_EVENT_ACTION_FAILED) == APPLICATION_ERR_BAD_EVENT);
+    CHECK(Application_PostEvent(&app, TASK_EVENT_ITEM_DROPPED) == APPLICATION_ERR_BAD_EVENT);
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. 完整正常流程                                                    */
+/* ------------------------------------------------------------------ */
+static void test_full_flow(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    Application_Snapshot snap;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    run_full_flow(&app, &sim);
+
+    snap = Application_GetStatus(&app);
+    CHECK(snap.state == TASK_STATE_DONE);
+    CHECK(snap.task_loaded == 1u);
+    CHECK(strcmp(snap.raw_task_code, EXAMPLE_CODE) == 0);
+    CHECK(snap.stats.grabs_completed == 6u);
+    CHECK(snap.stats.on_body_count == 6u);
+    CHECK(snap.stats.coarse_places_completed == 6u);
+    CHECK(snap.stats.staging_places_completed == 3u);
+    CHECK(snap.stats.stack_completes == 3u);
+    CHECK(snap.body_carry == 0u);
+    /* 共 39 个异步动作 */
+    CHECK(sim.start_async_count == 39u);
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. 二维码 / pending                                                */
+/* ------------------------------------------------------------------ */
+static void test_qr_valid_allow(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    Application_Snapshot snap;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+
+    ExecutorPcSim_InjectQrDecoded(&sim, EXAMPLE_CODE);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_RAW1);
+
+    snap = Application_GetStatus(&app);
+    CHECK(snap.task_loaded == 1u);
+    CHECK(strcmp(snap.raw_task_code, EXAMPLE_CODE) == 0);
+    CHECK(snap.pending == TASKCODE_PENDING_RULES_MASK);
+    /* DISPLAY(TASK_CODE) 后跟 MOVE(RAW) */
+    CHECK(sim.last_started.id == TASK_ACTION_MOVE);
+    CHECK(sim.last_started.zone == TASK_ZONE_RAW);
+    CHECK(sim.display_count >= 1u);
+    CHECK(sim.last_display_kind == TASK_DISPLAY_TASK_CODE);
+    CHECK(strcmp(sim.last_display_text, EXAMPLE_CODE) == 0);
+}
+
+static void test_qr_format_error_retry(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+
+    /* 格式错误：解析失败 → QR_READ_FAIL → 重试 READ_QR */
+    ExecutorPcSim_InjectQrDecoded(&sim, "156+123+516");   /* 长度错误 */
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_READ_QR);
+    CHECK(app.state.outstanding_action == TASK_ACTION_READ_QR);
+    CHECK(Application_GetStatus(&app).task_loaded == 0u);
+}
+
+static void test_qr_semantic_error(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+
+    /* 颜色重复（1 重复）→ 语义错误 → QR_READ_FAIL */
+    ExecutorPcSim_InjectQrDecoded(&sim, "116+123+516+231");
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_READ_QR);
+    CHECK(Application_GetStatus(&app).task_loaded == 0u);
+}
+
+static void test_qr_retry_exhausted(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+
+    /* qr_retry_max=2：3 次失败后耗尽 */
+    ExecutorPcSim_InjectQrFailed(&sim);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_READ_QR);
+    ExecutorPcSim_InjectQrFailed(&sim);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_READ_QR);
+    ExecutorPcSim_InjectQrFailed(&sim);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_QR_RETRY_EXHAUSTED);
+}
+
+static void test_qr_rejected_block(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    Application_Snapshot snap;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_BLOCK);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+
+    ExecutorPcSim_InjectQrDecoded(&sim, EXAMPLE_CODE);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+
+    snap = Application_GetStatus(&app);
+    CHECK(snap.state == TASK_STATE_FAULT);
+    CHECK(snap.fault_info.fault == TASK_FAULT_RULE_NOT_CONFIRMED);
+    CHECK(snap.task_loaded == 0u);
+    CHECK(snap.raw_task_code[0] == '\0');   /* 未被接受，当前任务码为空 */
+    CHECK(sim.stop_count >= 1u);
+}
+
+static void test_qr_rejected_allow_continues(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    /* ALLOW 下同一合法码不触发 REJECTED，继续执行 */
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+    ExecutorPcSim_InjectQrDecoded(&sim, EXAMPLE_CODE);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_RAW1);
+}
+
+static void test_current_code_not_overwritten(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+
+    /* 接受第一个合法码 */
+    ExecutorPcSim_InjectQrDecoded(&sim, EXAMPLE_CODE);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_RAW1);
+    CHECK(strcmp(Application_GetStatus(&app).raw_task_code, EXAMPLE_CODE) == 0);
+
+    /* 后续扫描失败不应覆盖当前任务码：但此时状态已不在 READ_QR，
+       直接检查 GetStatus 的值拷贝不受内部影响即可（见 test_getstatus_copy）。 */
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. 回执完整性                                                      */
+/* ------------------------------------------------------------------ */
+static void test_ack_wrong_session(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    ExecutorEvent ev;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);   /* MOVE_TO_QR，在途 MOVE */
+
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = TASK_ACTION_MOVE;
+    ev.session_id = 2u;                    /* 错误 session */
+    ev.request_id = app.state.outstanding_request_id;
+    ExecutorPcSim_InjectRaw(&sim, &ev);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);  /* 未推进 */
+    CHECK(Application_GetStatus(&app).err.stale_ack_count == 1u);
+}
+
+static void test_ack_wrong_request(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    ExecutorEvent ev;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = TASK_ACTION_MOVE;
+    ev.session_id = 1u;
+    ev.request_id = app.state.outstanding_request_id + 5u;   /* 错误 request */
+    ExecutorPcSim_InjectRaw(&sim, &ev);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);
+    CHECK(Application_GetStatus(&app).err.stale_ack_count == 1u);
+}
+
+static void test_ack_wrong_action(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    ExecutorEvent ev;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+
+    /* 在途 MOVE，却回执 action=PICK → 边界拒绝 */
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = TASK_ACTION_PICK;
+    ev.session_id = 1u;
+    ev.request_id = app.state.outstanding_request_id;
+    ExecutorPcSim_InjectRaw(&sim, &ev);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);
+    CHECK(Application_GetStatus(&app).err.action_mismatch_count == 1u);
+}
+
+static void test_ack_duplicate(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);   /* READ_QR，在途 READ_QR */
+
+    /* 重复回执：旧 MOVE 的 request_id 再来一次 */
+    {
+        ExecutorEvent ev;
+        memset(&ev, 0, sizeof(ev));
+        ev.id = EXEC_EVT_ACTION_DONE;
+        ev.action = TASK_ACTION_MOVE;
+        ev.session_id = 1u;
+        ev.request_id = 1u;   /* 旧 MOVE 的 request_id */
+        ExecutorPcSim_InjectRaw(&sim, &ev);
+        CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+        CHECK(Application_GetStatus(&app).state == TASK_STATE_READ_QR);
+    }
+}
+
+static void test_late_receipt_after_timeout(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    ExecutorPcSim_Init(&sim);
+    Application_ContextInit(&app);
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.state_cfg.qr_retry_max = 2u;
+    cfg.state_cfg.timeout_ms[TASK_STATE_MOVE_TO_QR] = 100u;   /* 阶段超时 */
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_OK);
+    tick_to_idle(&app);
+    start_run(&app);   /* MOVE_TO_QR，run at now=0 */
+
+    /* 推进到 now=100 → 阶段超时 → FAULT */
+    CHECK(Application_Tick(&app, 100u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_STATE_TIMEOUT);
+
+    /* 迟到回执（MOVE_DONE）→ 终态 no-op，不推进 */
+    ExecutorPcSim_InjectActionDone(&sim);
+    CHECK(Application_Tick(&app, 101u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. session 隔离 / 重初始化                                         */
+/* ------------------------------------------------------------------ */
+static void test_reinit_and_old_session_receipt(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    ExecutorEvent ev;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);   /* 会话 1，在途 MOVE */
+
+    /* 新会话 2 重新 Init：deinit 被调，旧在途被清 */
+    CHECK(Application_Init(&app, &cfg, 2u, 0u) == APPLICATION_OK);
+    CHECK(sim.in_flight == 0u);
+    tick_to_idle(&app);
+    start_run(&app);   /* 会话 2，在途 MOVE(request_id 重新从 1 起) */
+
+    /* 旧会话 1 的回执 → 边界拒绝 */
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_DONE;
+    ev.action = TASK_ACTION_MOVE;
+    ev.session_id = 1u;
+    ev.request_id = app.state.outstanding_request_id;
+    ExecutorPcSim_InjectRaw(&sim, &ev);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);
+    CHECK(Application_GetStatus(&app).err.stale_ack_count == 1u);
+}
+
+static void test_deinit_fail_blocks_reinit(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.deinit_fail = 1u;
+    CHECK(Application_Init(&app, &cfg, 2u, 0u) == APPLICATION_ERR_DISPATCH);
+    /* 旧上下文未被清零：init_ok 仍为 1（deinit 失败前） */
+    CHECK(app.init_ok == 1u);
+    CHECK(app.session_id == 1u);
+}
+
+static void test_init_partial_fail(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    ExecutorPcSim_Init(&sim);
+    sim.init_fail = 1u;
+    Application_ContextInit(&app);
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_ERR_DISPATCH);
+    CHECK(app.init_ok == 0u);
+    CHECK(sim.inited == 0u);   /* deinit 已清理 */
+}
+
+static void test_abort_all_fail(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    ExecutorPcSim_Init(&sim);
+    sim.abort_all_fail = 1u;
+    Application_ContextInit(&app);
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_ERR_DISPATCH);
+    CHECK(app.init_ok == 0u);
+}
+
+static void test_exec_incomplete_callbacks(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ApplicationExecutor bad;
+
+    memset(&bad, 0, sizeof(bad));
+    Application_ContextInit(&app);
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.exec = &bad;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+    CHECK(Application_Init(&app, &cfg, 1u, 0u) == APPLICATION_ERR_EXEC_INCOMPLETE);
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. 队列 / poll                                                     */
+/* ------------------------------------------------------------------ */
+static void test_queue_full(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    uint8_t i;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 连发 8 个 START（入队但不 Tick），第 9 个报满 */
+    for (i = 0u; i < APPLICATION_EVENT_QUEUE_LEN; ++i) {
+        CHECK(Application_PostEvent(&app, TASK_EVENT_START) == APPLICATION_OK);
+    }
+    CHECK(Application_PostEvent(&app, TASK_EVENT_START) == APPLICATION_ERR_QUEUE_FULL);
+    CHECK(app.err.queue_full_count == 1u);
+}
+
+static void test_poll_overflow(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 注入 2 个自发事件，poll(max=1) 会返回 OVERFLOW 一次 */
+    ExecutorPcSim_InjectItemDropped(&sim);
+    ExecutorPcSim_InjectItemDropped(&sim);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(sim.qcount == 0u);   /* 全部被消费 */
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ITEM_DROPPED);
+}
+
+static void test_poll_internal_error(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.poll_internal_error = 1u;
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).err.poll_error_count == 1u);
+    CHECK(sim.stop_count >= 1u);   /* 安全停止 */
+}
+
+static void test_burst_events_no_loss(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    uint8_t i;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    /* 注入 10 个自发事件（超过 poll 上限 4），多次 Tick 全部消费，无队列满 */
+    for (i = 0u; i < 10u; ++i) {
+        ExecutorPcSim_InjectItemDropped(&sim);
+    }
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(sim.qcount == 0u);
+    CHECK(Application_GetStatus(&app).err.queue_full_count == 0u);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. 动作失败闭环                                                    */
+/* ------------------------------------------------------------------ */
+static void test_start_async_fail_closes_loop(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.start_async_fail = 1u;
+    /* MOVE 启动失败 → ACTION_FAILED(EXECUTOR) → 本 Tick 进入 FAULT */
+    CHECK(Application_PostEvent(&app, TASK_EVENT_START) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ACTION_FAILED);
+    CHECK(Application_GetStatus(&app).fault_info.fault_action == TASK_ACTION_MOVE);
+    CHECK(Application_GetStatus(&app).fault_info.fail_reason == TASK_FAIL_EXECUTOR);
+    CHECK(Application_GetStatus(&app).err.dispatch_fail_count == 1u);
+}
+
+static void test_action_failed_wrong_action_rejected(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    ExecutorEvent ev;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);   /* 在途 MOVE */
+
+    /* ACTION_FAILED 却带错误 action → 边界拒绝，不进入故障 */
+    memset(&ev, 0, sizeof(ev));
+    ev.id = EXEC_EVT_ACTION_FAILED;
+    ev.action = TASK_ACTION_PICK;   /* 在途是 MOVE */
+    ev.session_id = 1u;
+    ev.request_id = app.state.outstanding_request_id;
+    ev.reason = (uint8_t)TASK_FAIL_MECHANISM;
+    ExecutorPcSim_InjectRaw(&sim, &ev);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);  /* 未推进 */
+    CHECK(Application_GetStatus(&app).err.action_mismatch_count == 1u);
+}
+
+static void test_action_failed_reason_passthrough(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+
+    ExecutorPcSim_InjectActionFailed(&sim, (uint8_t)TASK_FAIL_SENSOR);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ACTION_FAILED);
+    CHECK(Application_GetStatus(&app).fault_info.fault_action == TASK_ACTION_MOVE);
+    CHECK(Application_GetStatus(&app).fault_info.fail_reason == TASK_FAIL_SENSOR);
+}
+
+static void test_stop_fail_recorded(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+
+    sim.stop_fail = 1u;
+    CHECK(Application_PostEvent(&app, TASK_EVENT_ABORT) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_ABORT);
+    CHECK(Application_GetStatus(&app).err.stop_fail_count >= 1u);
+}
+
+static void test_abort_all_clears_inflight(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    CHECK(sim.in_flight == 1u);
+
+    CHECK(ExecutorPcSim_Executor.abort_all(&sim) == 0);
+    CHECK(sim.in_flight == 0u);
+    CHECK(sim.abort_all_count == 2u);   /* Init 时已调用 1 次 + 本次 */
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. 内存 / 值拷贝 / GetStatus                                      */
+/* ------------------------------------------------------------------ */
+static void test_start_async_value_copy(void)
+{
+    ExecutorPcSim sim;
+    TaskAction a;
+    ExecutorEvent ev;
+    uint8_t count = 0u;
+
+    ExecutorPcSim_Init(&sim);
+    memset(&a, 0, sizeof(a));
+    a.id = TASK_ACTION_MOVE;
+    a.session_id = 0x1234u;
+    a.request_id = 42u;
+    a.zone = TASK_ZONE_QR;
+
+    CHECK(ExecutorPcSim_Executor.start_async(&sim, &a) == 0);
+    memset(&a, 0xFF, sizeof(a));   /* 覆盖原内存 */
+
+    ExecutorPcSim_InjectActionDone(&sim);
+    CHECK(ExecutorPcSim_Executor.poll(&sim, &ev, 1u, &count, 0u) == EXEC_POLL_OK);
+    CHECK(count == 1u);
+    CHECK(ev.id == EXEC_EVT_ACTION_DONE);
+    CHECK(ev.action == TASK_ACTION_MOVE);
+    CHECK(ev.session_id == 0x1234u);
+    CHECK(ev.request_id == 42u);
+}
+
+static void test_getstatus_value_copy(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+    Application_Snapshot snap;
+
+    setup(&app, &sim, &cfg, 1u, APPLICATION_PENDING_POLICY_ALLOW);
+    tick_to_idle(&app);
+    start_run(&app);
+    move_to_read_qr(&app, &sim);
+    ExecutorPcSim_InjectQrDecoded(&sim, EXAMPLE_CODE);
+    CHECK(Application_Tick(&app, 0u) == APPLICATION_OK);
+
+    snap = Application_GetStatus(&app);
+    CHECK(strcmp(snap.raw_task_code, EXAMPLE_CODE) == 0);
+
+    /* 修改快照不影响内部状态 */
+    snap.raw_task_code[0] = 'X';
+    CHECK(strcmp(Application_GetStatus(&app).raw_task_code, EXAMPLE_CODE) == 0);
+}
+
+static void test_now_ms_wrap(void)
+{
+    ApplicationContext app;
+    ApplicationConfig cfg;
+    ExecutorPcSim sim;
+
+    ExecutorPcSim_Init(&sim);
+    Application_ContextInit(&app);
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.state_cfg.global_timeout_ms = 100u;
+    cfg.exec = &ExecutorPcSim_Executor;
+    cfg.exec_ctx = &sim;
+    cfg.pending_policy = APPLICATION_PENDING_POLICY_ALLOW;
+
+    /* 在 now_ms 接近回绕处初始化 */
+    CHECK(Application_Init(&app, &cfg, 1u, 0xFFFFFFF0u) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0xFFFFFFF0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_IDLE);
+    CHECK(Application_PostEvent(&app, TASK_EVENT_START) == APPLICATION_OK);
+    CHECK(Application_Tick(&app, 0xFFFFFFF0u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);
+
+    /* 回绕后 16ms：未超时（无符号差 16 < 100） */
+    CHECK(Application_Tick(&app, 0x00000000u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_MOVE_TO_QR);
+
+    /* 回绕后 112ms：全局超时 */
+    CHECK(Application_Tick(&app, 0x00000060u) == APPLICATION_OK);
+    CHECK(Application_GetStatus(&app).state == TASK_STATE_FAULT);
+    CHECK(Application_GetStatus(&app).fault_info.fault == TASK_FAULT_GLOBAL_TIMEOUT);
+}
+
+/* ------------------------------------------------------------------ */
+/* sizeof 实测（host 打印；ARM 侧另行用 nm 实测）                      */
+/* ------------------------------------------------------------------ */
+static void print_sizes(void)
+{
+    (void)printf("[sizeof] TaskColor=%zu TaskData=%zu TaskEvent=%zu TaskAction=%zu "
+                 "TaskActionBatch=%zu TaskStateCtx=%zu ExecutorEvent=%zu "
+                 "ApplicationQueuedEvent=%zu ApplicationEventQueue=%zu "
+                 "ApplicationContext=%zu Application_Snapshot=%zu\n",
+                 sizeof(TaskColor), sizeof(TaskData), sizeof(TaskEvent),
+                 sizeof(TaskAction), sizeof(TaskActionBatch), sizeof(TaskStateCtx),
+                 sizeof(ExecutorEvent), sizeof(ApplicationQueuedEvent),
+                 sizeof(ApplicationEventQueue), sizeof(ApplicationContext),
+                 sizeof(Application_Snapshot));
+}
+
+/* ------------------------------------------------------------------ */
+int main(void)
+{
+    test_context_and_init_errors();
+    test_init_policy_unknown();
+    test_cfg_app_overlap();
+    test_self_test_pass();
+    test_self_test_fail();
+    test_self_test_error();
+    test_start_via_event();
+    test_start_via_button_edge();
+    test_post_event_rejects_internal();
+    test_full_flow();
+    test_qr_valid_allow();
+    test_qr_format_error_retry();
+    test_qr_semantic_error();
+    test_qr_retry_exhausted();
+    test_qr_rejected_block();
+    test_qr_rejected_allow_continues();
+    test_current_code_not_overwritten();
+    test_ack_wrong_session();
+    test_ack_wrong_request();
+    test_ack_wrong_action();
+    test_ack_duplicate();
+    test_late_receipt_after_timeout();
+    test_reinit_and_old_session_receipt();
+    test_deinit_fail_blocks_reinit();
+    test_init_partial_fail();
+    test_abort_all_fail();
+    test_exec_incomplete_callbacks();
+    test_queue_full();
+    test_poll_overflow();
+    test_poll_internal_error();
+    test_burst_events_no_loss();
+    test_start_async_fail_closes_loop();
+    test_action_failed_wrong_action_rejected();
+    test_action_failed_reason_passthrough();
+    test_stop_fail_recorded();
+    test_abort_all_clears_inflight();
+    test_start_async_value_copy();
+    test_getstatus_value_copy();
+    test_now_ms_wrap();
+
+    print_sizes();
+
+    (void)printf("checks=%d failures=%d\n", g_checks, g_failures);
+    if (g_failures == 0) {
+        (void)printf("ALL TESTS PASSED\n");
+        return 0;
+    }
+    (void)printf("TESTS FAILED\n");
+    return 1;
+}

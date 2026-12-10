@@ -74,6 +74,7 @@ typedef enum {
     TASK_EVENT_MOVE_DONE,
     TASK_EVENT_QR_READ_OK,
     TASK_EVENT_QR_READ_FAIL,
+    TASK_EVENT_QR_REJECTED,   /* 已识别但执行未许可（pending 规则未确认） */
     TASK_EVENT_PICK_DONE,
     TASK_EVENT_BODY_LOADED,
     TASK_EVENT_PLACE_DONE,
@@ -149,6 +150,7 @@ typedef enum {
     TASK_FAULT_STACK_NO_COLOR_MATCH,
     TASK_FAULT_REQUEST_ID_EXHAUSTED,
     TASK_FAULT_QR_RETRY_EXHAUSTED,
+    TASK_FAULT_RULE_NOT_CONFIRMED,     /* 规则未确认，执行未许可 */
     TASK_FAULT_INTERNAL                 /* 内部不变量违反（防御） */
 } TaskFault;
 
