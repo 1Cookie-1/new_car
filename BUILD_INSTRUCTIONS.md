@@ -101,3 +101,34 @@
 10. 下一阶段建议。
 
 明确区分“工程已生成”“配置成功”“编译成功”“链接成功”和“实物已验证”。没有执行的步骤必须标注未执行。
+
+## 阶段 6：正式构建流程与自动审计
+
+### 6.1 正式构建目录
+
+正式构建统一使用仓库外目录 `new_car_build`（详见 `BUILD_ENVIRONMENT.md`）：
+- Debug：`new_car_build/VGT6/Debug`
+- Release：`new_car_build/VGT6/Release`
+
+历史临时目录（`_a2_build`、`build_verify`）只保留作历史资料，不得清理、移动或冒充正式结果。
+
+### 6.2 构建流程
+
+在 `VGT6/` 下使用现有 CMake Presets：
+
+```powershell
+cmake --preset Debug
+cmake --build --preset Debug
+cmake --preset Release
+cmake --build --preset Release
+```
+
+### 6.3 构建后运行审计
+
+在仓库根目录执行：
+
+```powershell
+.\scripts\Invoke-BuildAudit.ps1
+```
+
+审计脚本只读采集证据、不执行构建；报告输出到 `new_car_build/audit/BUILD_AUDIT_<时间戳>.md`，不覆盖历史报告。判定标准与解读方法见 `BUILD_AUDIT.md`。
