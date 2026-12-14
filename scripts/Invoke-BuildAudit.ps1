@@ -101,14 +101,38 @@ function Get-FileTime {
     return $null
 }
 
-# 解析编译参数中的优化级别 / 调试级别
+# 解析 compile_commands 条目的 output 路径：缺失返回 $null；相对路径按 directory 字段（否则回退 FallbackDir）解析
+function Resolve-OutputPath {
+    param($Entry, [string]$FallbackDir)
+    if (-not $Entry) { return $null }
+    $out = $Entry.output
+    if (-not $out) { return $null }
+    if ([System.IO.Path]::IsPathRooted($out)) { return $out }
+    $base = $Entry.directory
+    if (-not $base) { $base = $FallbackDir }
+    return (Join-Path $base $out)
+}
+
+# 解析编译参数中的优化级别 / 调试级别（按空白切分为 token 后精确匹配，避免路径或其它参数误报）
+# 优化：-O、-O0、-O1、-O2、-O3、-Os、-Og、-Ofast
+# 调试：-g、-g0、-g1、-g2、-g3、-ggdb（及 -ggdb0..-ggdb3）
 function Get-OptLevels {
     param([string]$Cmd)
-    return @([regex]::Matches($Cmd, '-O[0-3sg]') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    $tokens = @([regex]::Split($Cmd, '\s+') | Where-Object { $_ -ne '' })
+    $found = New-Object System.Collections.Generic.List[string]
+    foreach ($t in $tokens) {
+        if ($t -cmatch '^-O([0-3]|s|g|fast)?$') { $found.Add($t) }
+    }
+    return @($found | Sort-Object -Unique)
 }
 function Get-GLevels {
     param([string]$Cmd)
-    return @([regex]::Matches($Cmd, '-g[0-3]') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+    $tokens = @([regex]::Split($Cmd, '\s+') | Where-Object { $_ -ne '' })
+    $found = New-Object System.Collections.Generic.List[string]
+    foreach ($t in $tokens) {
+        if ($t -cmatch '^-g(gdb)?[0-3]?$') { $found.Add($t) }
+    }
+    return @($found | Sort-Object -Unique)
 }
 
 # 解析 compile_commands.json（缺失或无法解析均返回 $null）
@@ -312,6 +336,16 @@ $cfgDebug   = Test-BuildConfig 'Debug'   $DebugDir
 $cfgRelease = Test-BuildConfig 'Release' $ReleaseDir
 
 # =====================================================================
+# 3.5 关键构建配置文件缺失状态（CMakeCache.txt / build.ninja / compile_commands.json）
+#     CMakeCache.txt 与 build.ninja 是 CMake 配置后必须存在的核心文件，缺失视为 FAIL；
+#     compile_commands.json 缺失在"编译参数校验"阶段记为 UNKNOWN（无法校验，但非构建失败）。
+# =====================================================================
+foreach ($cfg in @($cfgDebug, $cfgRelease)) {
+    if (-not $cfg.Cache) { Add-Fail "$($cfg.Name) CMakeCache.txt 缺失（关键配置缓存缺失，构建目录不完整）。" }
+    if (-not $cfg.Ninja) { Add-Fail "$($cfg.Name) build.ninja 缺失（关键构建驱动缺失，构建目录不完整）。" }
+}
+
+# =====================================================================
 # 4. 编译参数校验（全部 C / 全部 ASM 命令）
 # =====================================================================
 function Test-OneCommandFlags {
@@ -416,22 +450,29 @@ foreach ($cfg in @($cfgDebug, $cfgRelease)) {
     Test-Size $cfg
 }
 
-# 产物新鲜度（源码 / 构建配置 与 ELF 的时间关系）
-foreach ($cfg in @($cfgDebug, $cfgRelease)) {
-    $cfg.Fresh = 'UNKNOWN'
-    if ($cfg.ElfExists -and $cfg.MapExists) {
-        $product = $cfg.ElfTime
-        if ($cfg.CfgNewest -gt [datetime]::MinValue -and $cfg.CfgNewest -gt $product) {
-            Add-Warn "$($cfg.Name) 构建配置时间（$($cfg.CfgNewest.ToString('yyyy-MM-dd HH:mm:ss'))）晚于 ELF 时间（$($product.ToString('yyyy-MM-dd HH:mm:ss'))）：疑似重新 configure 后未重新 build，无法证明产物为最新。"
-            $cfg.Fresh = 'STALE'
-        } elseif ($cfg.SrcNewest -gt [datetime]::MinValue -and $cfg.SrcNewest -gt $product) {
-            Add-Warn "$($cfg.Name) 源码/构建脚本时间（$($cfg.SrcNewest.ToString('yyyy-MM-dd HH:mm:ss'))）晚于 ELF 时间（$($product.ToString('yyyy-MM-dd HH:mm:ss'))），产物可能过期。"
-            $cfg.Fresh = 'STALE'
-        } else {
-            Add-Note "$($cfg.Name) ELF/MAP 时间不早于源码与构建配置，时间戳关系一致（仅基于文件时间戳；头文件变更未被覆盖）。"
-            $cfg.Fresh = 'OK'
-        }
+# 产物新鲜度（分别比较 ELF 与 MAP；仅时间戳，不含 .h 头文件依赖）
+function Get-Freshness {
+    param($Name, $Kind, $CfgNewest, $SrcNewest, $ProductTime)
+    if (-not $ProductTime) { return 'UNKNOWN' }
+    if ($CfgNewest -gt [datetime]::MinValue -and $CfgNewest -gt $ProductTime) {
+        Add-Warn "$Name $Kind 构建配置时间（$($CfgNewest.ToString('yyyy-MM-dd HH:mm:ss'))）晚于 $Kind 时间（$($ProductTime.ToString('yyyy-MM-dd HH:mm:ss'))）：疑似重新 configure 后未重新 build，无法证明 $Kind 为最新。"
+        return 'STALE'
     }
+    if ($SrcNewest -gt [datetime]::MinValue -and $SrcNewest -gt $ProductTime) {
+        Add-Warn "$Name 源码/构建脚本时间（$($SrcNewest.ToString('yyyy-MM-dd HH:mm:ss'))）晚于 $Kind 时间（$($ProductTime.ToString('yyyy-MM-dd HH:mm:ss'))），$Kind 可能过期。"
+        return 'STALE'
+    }
+    Add-Note "$Name $Kind 时间不早于源码与构建配置，时间戳关系一致（不含 .h 头文件依赖，非完整新鲜度证明）。"
+    return 'OK'
+}
+
+foreach ($cfg in @($cfgDebug, $cfgRelease)) {
+    $cfg.ElfFresh = Get-Freshness $cfg.Name 'ELF' $cfg.CfgNewest $cfg.SrcNewest $cfg.ElfTime
+    $cfg.MapFresh = Get-Freshness $cfg.Name 'MAP' $cfg.CfgNewest $cfg.SrcNewest $cfg.MapTime
+    if ($cfg.ElfFresh -eq 'STALE' -or $cfg.MapFresh -eq 'STALE') { $cfg.Fresh = 'STALE' }
+    elseif ($cfg.ElfFresh -eq 'OK' -and $cfg.MapFresh -eq 'OK') { $cfg.Fresh = 'OK' }
+    else { $cfg.Fresh = 'UNKNOWN' }
+    Add-Note "$($cfg.Name) 头文件(.h)依赖新鲜度：未检查（UNKNOWN）——本审计不解析 .d 依赖文件，无法证明头文件未过期。"
 }
 
 # =====================================================================
@@ -451,8 +492,14 @@ function Test-Application {
     if ($cfg.CC) {
         foreach ($e in @($cfg.CC)) {
             if ((Get-RelPath $e.file) -ieq 'VGT6/Application/application.c') {
-                $cfg.AppCompiled  = $true
-                $cfg.AppObjExists = Test-Path -LiteralPath ($e.output.Replace('/', '\'))
+                $cfg.AppCompiled = $true
+                $obj = Resolve-OutputPath $e $cfg.Dir
+                if ($obj) {
+                    $cfg.AppObjExists = Test-Path -LiteralPath ($obj.Replace('/', '\'))
+                } else {
+                    $cfg.AppObjExists = $false
+                    Add-Note "$($cfg.Name) application.c 编译条目缺少 output 字段，无法确认 .obj 是否存在。"
+                }
                 break
             }
         }
@@ -493,12 +540,6 @@ else                                  { $Verdict = 'PASS' }
 # 10. 生成 Markdown 报告（毫秒时间戳 + GUID，绝不覆盖既有文件）
 # =====================================================================
 New-Item -ItemType Directory -Path $AuditDir -Force | Out-Null
-$reportPath = $null
-do {
-    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss_fff'
-    $guid  = [guid]::NewGuid().ToString('N').Substring(0, 8)
-    $reportPath = Join-Path $AuditDir "BUILD_AUDIT_${stamp}_$guid.md"
-} while (Test-Path -LiteralPath $reportPath)
 
 $L = New-Object System.Collections.Generic.List[string]
 function Line { param([string]$s='') $L.Add($s) }
@@ -551,11 +592,15 @@ Line "| compile_commands.json | $($cfgDebug.Compile) | $($cfgRelease.Compile) |"
 Line "| VGT6.elf | $($cfgDebug.ElfExists) | $($cfgRelease.ElfExists) |"
 Line "| VGT6.map | $($cfgDebug.MapExists) | $($cfgRelease.MapExists) |"
 Line "| ELF 时间 | $($cfgDebug.ElfTime) | $($cfgRelease.ElfTime) |"
+Line "| MAP 时间 | $($cfgDebug.MapTime) | $($cfgRelease.MapTime) |"
 Line "| 构建配置最新时间 | $($cfgDebug.CfgNewest) | $($cfgRelease.CfgNewest) |"
 Line "| 源码/构建脚本最新时间 | $($cfgDebug.SrcNewest) | $($cfgRelease.SrcNewest) |"
-Line "| 新鲜度判定 | $($cfgDebug.Fresh) | $($cfgRelease.Fresh) |"
+Line "| ELF 新鲜度 | $($cfgDebug.ElfFresh) | $($cfgRelease.ElfFresh) |"
+Line "| MAP 新鲜度 | $($cfgDebug.MapFresh) | $($cfgRelease.MapFresh) |"
+Line "| 新鲜度判定（合并） | $($cfgDebug.Fresh) | $($cfgRelease.Fresh) |"
 Line ""
-Line "> 新鲜度仅基于文件时间戳：源码或构建配置晚于 ELF 即判定 STALE（无法证明产物最新）；OK 表示时间关系一致（非绝对证明，头文件变更未被时间戳覆盖）。"
+Line "> 新鲜度分别比较 ELF 与 MAP 的时间戳：任一产物晚于源码或构建配置即判 STALE（无法证明产物最新）。"
+Line "> OK 仅表示时间戳关系一致（仅比较 .c/.s 源码与构建脚本），**不含 .h 头文件依赖**，不是完整构建新鲜度证明；头文件新鲜度未检查，标记 UNKNOWN。"
 Line ""
 Line "## 4. 编译参数（来自 compile_commands.json，全部命令校验）"
 Line ""
@@ -736,8 +781,30 @@ if ($script:Failures.Count -eq 0 -and $script:Unknown.Count -eq 0 -and $script:W
 }
 Line ""
 
-# 写入报告
-[System.IO.File]::WriteAllLines($reportPath, $L, (New-Object System.Text.UTF8Encoding($false)))
+# 写入报告：使用 FileMode.CreateNew 真正保证不覆盖既有文件（名称冲突时换新名重试）
+$reportPath   = $null
+$enc          = New-Object System.Text.UTF8Encoding($false)
+$content      = ($L -join "`r`n") + "`r`n"
+$contentBytes = $enc.GetBytes($content)
+for ($attempt = 1; $attempt -le 100 -and -not $reportPath; $attempt++) {
+    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss_fff'
+    $guid  = [guid]::NewGuid().ToString('N').Substring(0, 8)
+    $candidate = Join-Path $AuditDir "BUILD_AUDIT_${stamp}_$guid.md"
+    try {
+        $fs = [System.IO.File]::Open($candidate, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
+        try {
+            $fs.Write($contentBytes, 0, $contentBytes.Length)
+            $reportPath = $candidate
+        } finally {
+            $fs.Dispose()
+        }
+    } catch [System.IO.IOException] {
+        $reportPath = $null   # 名称冲突：CreateNew 不覆盖，换新名重试
+    } catch {
+        Write-Output "错误：审计报告写入失败：$($_.Exception.Message)"
+        break
+    }
+}
 
 # =====================================================================
 # 11. 控制台摘要
