@@ -477,3 +477,42 @@
 
 **下一步**
 - 阶段 3 继续推进纯软件模块。建议先设计视觉/二维码识别端到 MCU 的逻辑数据契约，再根据审查通过的数据契约设计通信协议纯解析与校验；物理通信接口、引脚和外设选择暂不预设。
+
+---
+
+### 2026-12-15：Application / Executor / main.c 最小架构审查
+
+**审查范围**
+- 只读检查当前默认分支中的 `VGT6/Application/application.c/.h`、`VGT6/Application/executor.h`、`VGT6/Application/executor_pc_sim.c`、`VGT6/Core/Src/main.c`，并对照本文件与 `Docs/competition/ENGINEERING_WORKFLOW.md`。
+- 本次未修改固件源码、CubeMX 生成文件或构建配置。
+
+**当前已具备**
+- TaskCode、TaskData、TaskState 已接入 Application；Application 负责任务数据解析/构建、事件队列、状态机调用、动作分发和状态快照。
+- Executor 抽象接口已定义；Application 通过函数指针接口与具体执行器隔离，不直接依赖 HAL。
+- PC 模拟执行器与 Application 独立测试目标已存在，PC 模拟执行器不进入 MCU 固件目标。
+- Application 已加入 MCU CMake 固件目标；此前进度记录的 ARM 手动全量编译/链接结果仍作为已有构建证据。本次未重新运行测试或构建。
+
+**审查发现**
+- `main.c` 当前仍只有 HAL 初始化、系统时钟配置、GPIO 初始化和空主循环；没有调用 `Application_ContextInit()`、`Application_Init()` 或 `Application_Tick()`。
+- 因此，Application 目前是已实现并纳入固件构建的模块，但尚未形成 MCU 运行期调用链；不能称为整套固件应用已运行。
+- 真实执行器、BSP/HAL 外设驱动和真实自检尚未实现。Application 的运行期接入需要一个符合 Executor 契约的实际 MCU 执行器，不能把 PC simulator 直接当作真实硬件实现。
+- Executor 的 `stop()` 是软件停止请求，不等于物理断电或硬件急停；真实安全策略仍须由具体驱动器、供电和硬件方案验证。
+- pending 规则的真实比赛执行许可仍须保持默认 BLOCK，未获得规则确认前不得放宽。
+
+**完成度判断**
+- 纯软件基础模块与 Application/Executor 抽象：已实现；历史 PC 测试报告为 Application 693、TaskState 2183、TaskData 88、TaskCode 138 checks，均为 0 failures（依据此前 Agent 执行报告，本次未复测）。
+- 软件架构边界审查：本次已完成最小范围审查，未发现需要立即推翻现有分层的证据。
+- MCU 运行期集成：未完成（main.c 尚未接入）。
+- 真实执行器、BSP/HAL、硬件自检和整车闭环：未完成，依赖实物与器件资料。
+- 不给整个项目编造单一百分比：软件模块实现、固件运行期集成、硬件实测和整车验收是不同维度，当前没有统一可量化的分母。
+
+**硬件事实补充**
+- 用户说明开发板此前已测试过，电脑能够连接；本记录将其作为用户报告的连接事实。
+- 该信息不等于已验证当前固件下载运行、外设功能或电机驱动；本轮不重复安排 ST-LINK 连通性测试。
+
+**下一步**
+1. 暂停扩大纯软件架构设计，不新增没有当前硬件需求支撑的空模块。
+2. 从实际底盘执行链路开始：先核对一个电机与对应驱动器的型号、接口和电气规格，再决定所需 PWM/方向/编码器资源。
+3. 根据已确认的电机驱动方案实现第一个真实执行器功能单元；之后再把该执行器接入 Application，并完成 main.c 运行期集成。
+4. 每次只按当前功能核对所需原理图、引脚和器件资料；接线与上电前先核对供电、极性和逻辑电平。
+
