@@ -85,7 +85,57 @@ static void channel_mark_fault(MotorDriverChannel *channel)
 
 static void channel_fail_safe(MotorDriverChannel *channel)
 {
+    MotorDriver *driver = channel->driver;
+    Motor_Status status;
+    uint8_t i;
+
+    /*
+     * First make the failing channel safe. The helper attempts every one of
+     * its three callbacks even if an earlier callback fails.
+     */
     (void)channel_write_safe_outputs(channel);
+
+    /*
+     * The chip-level STBY is shared. Pulling it low is the only chip-wide
+     * shutdown available from this layer; try it regardless of which channel
+     * failed. A successful port callback is recorded, but it is not treated as
+     * physical confirmation of the external STBY pin.
+     */
+    if (driver != NULL && driver->initialized) {
+        status = driver->stby.write_stby(driver->stby.ctx, 0u);
+        if (status == MOTOR_OK) {
+            driver->enabled = 0u;
+            driver->stby_unknown = 0u;
+        } else {
+            driver->stby_unknown = 1u;
+            driver->fault_mask |= DRIVER_FAULT_STBY_LOW;
+        }
+    }
+
+    /*
+     * A channel fault affects the whole shared driver. Best-effort safe
+     * outputs are applied to every other registered channel as well, even if
+     * STBY could not be confirmed low. Continue through failures so one bad
+     * channel callback cannot skip safety work for later channels.
+     */
+    if (driver != NULL) {
+        for (i = 0u; i < driver->channel_count; ++i) {
+            MotorDriverChannel *other = driver->channels[i];
+
+            if (other == channel) {
+                continue;
+            }
+            status = channel_write_safe_outputs(other);
+            if (status != MOTOR_OK) {
+                other->output = MOTOR_OUTPUT_FAULT;
+                driver->fault_mask |= DRIVER_FAULT_CHANNEL;
+            } else if (other->output != MOTOR_OUTPUT_FAULT) {
+                other->output = MOTOR_OUTPUT_DISABLED;
+            }
+        }
+    }
+
+    /* Channel and driver faults are latched regardless of the STBY result. */
     channel_mark_fault(channel);
 }
 
@@ -364,7 +414,7 @@ Motor_Status MotorDriver_ChannelInit(MotorDriverChannel *channel,
 
     status = channel_write_safe_outputs(channel);
     if (status != MOTOR_OK) {
-        channel_mark_fault(channel);
+        channel_fail_safe(channel);
         return status;
     }
 

@@ -476,8 +476,9 @@ static void test_hardware_failure_fault_and_recovery(void)
     CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
     CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
     CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
-    CHECK(f.stby.stby == 1u);
-    CHECK(f.stby.event_count == stby_events);
+    CHECK(f.driver.enabled == 0u);
+    CHECK(f.stby.stby == 0u);
+    CHECK(f.stby.event_count == stby_events + 1u);
     CHECK(Motor_Drive(&f.motor, MOTOR_DIR_FORWARD, 500u) ==
           MOTOR_ERR_FAULT);
     CHECK(Motor_Stop(&f.motor, MOTOR_STOP_BRAKE) == MOTOR_ERR_FAULT);
@@ -599,7 +600,9 @@ static void test_gpio_direction_failure_latches_driver_fault(void)
     CHECK(f.channel.in1 == 0u && f.channel.in2 == 0u);
     CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
     CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
-    CHECK(f.stby.stby == 1u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(f.driver.enabled == 0u);
+    CHECK(f.stby.stby == 0u);
     CHECK(Motor_Drive(&f.motor, MOTOR_DIR_FORWARD, 500u) ==
           MOTOR_ERR_FAULT);
 
@@ -626,6 +629,9 @@ static void test_pwm_enable_failure_latches_driver_fault(void)
     CHECK(f.channel.compare == 0u);
     CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
     CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(f.driver.enabled == 0u);
+    CHECK(f.stby.stby == 0u);
     CHECK(Motor_Drive(&f.motor, MOTOR_DIR_FORWARD, 500u) ==
           MOTOR_ERR_FAULT);
 
@@ -689,6 +695,199 @@ static void test_recovery_stby_failure_keeps_fault_latched(void)
     CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
 }
 
+static void test_other_channel_blocked_after_channel_fault(void)
+{
+    DualFixture f;
+    MotorOutput output_a = MOTOR_OUTPUT_FAULT;
+    MotorOutput output_b = MOTOR_OUTPUT_FAULT;
+    uint16_t stby_events;
+
+    setup_dual(&f);
+    CHECK(MotorDriver_Enable(&f.driver) == MOTOR_OK);
+    CHECK(Motor_Drive(&f.motor_a, MOTOR_DIR_FORWARD, 500u) == MOTOR_OK);
+    CHECK(Motor_Drive(&f.motor_b, MOTOR_DIR_REVERSE, 500u) == MOTOR_OK);
+    stby_events = f.stby.event_count;
+    f.channel_a.fail_set_compare = 1u;
+
+    CHECK(Motor_SetDuty(&f.motor_a, 600u) == MOTOR_ERR_HW);
+    CHECK(f.stby.stby == 0u);
+    CHECK(f.stby.event_count == stby_events + 1u);
+    CHECK(f.driver.enabled == 0u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(f.channel_a.channel_enabled == 0u);
+    CHECK(f.channel_b.channel_enabled == 0u);
+    CHECK(f.channel_a.compare == 0u);
+    CHECK(f.channel_b.compare == 0u);
+    CHECK(f.channel_a.in1 == 0u && f.channel_a.in2 == 0u);
+    CHECK(f.channel_b.in1 == 0u && f.channel_b.in2 == 0u);
+    CHECK(Motor_GetOutput(&f.motor_a, &output_a) == MOTOR_OK);
+    CHECK(output_a == MOTOR_OUTPUT_FAULT);
+    CHECK(Motor_GetOutput(&f.motor_b, &output_b) == MOTOR_OK);
+    CHECK(output_b == MOTOR_OUTPUT_DISABLED);
+
+    /* The shared driver fault must prevent MotorB from continuing to drive. */
+    CHECK(Motor_Drive(&f.motor_b, MOTOR_DIR_FORWARD, 500u) ==
+          MOTOR_ERR_FAULT);
+
+    CHECK(MotorDriver_Recover(&f.driver) == MOTOR_OK);
+    CHECK(MotorDriver_IsFaulted(&f.driver) == 0u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(Motor_GetOutput(&f.motor_a, &output_a) == MOTOR_OK);
+    CHECK(output_a == MOTOR_OUTPUT_DISABLED);
+    CHECK(Motor_GetOutput(&f.motor_b, &output_b) == MOTOR_OK);
+    CHECK(output_b == MOTOR_OUTPUT_DISABLED);
+    CHECK(f.channel_a.channel_enabled == 0u);
+    CHECK(f.channel_b.channel_enabled == 0u);
+    CHECK(f.channel_a.compare == 0u);
+    CHECK(f.channel_b.compare == 0u);
+    CHECK(f.channel_a.in1 == 0u && f.channel_a.in2 == 0u);
+    CHECK(f.channel_b.in1 == 0u && f.channel_b.in2 == 0u);
+}
+
+static void test_compare_failure_with_stby_low_failure(void)
+{
+    DualFixture f;
+    MotorOutput output_a = MOTOR_OUTPUT_FAULT;
+    MotorOutput output_b = MOTOR_OUTPUT_FAULT;
+    uint16_t stby_events;
+
+    setup_dual(&f);
+    CHECK(MotorDriver_Enable(&f.driver) == MOTOR_OK);
+    CHECK(Motor_Drive(&f.motor_a, MOTOR_DIR_FORWARD, 500u) == MOTOR_OK);
+    CHECK(Motor_Drive(&f.motor_b, MOTOR_DIR_REVERSE, 500u) == MOTOR_OK);
+    stby_events = f.stby.event_count;
+    f.channel_a.fail_set_compare = 1u;
+    f.stby.fail_write_stby = 1u;
+
+    CHECK(Motor_SetDuty(&f.motor_a, 600u) == MOTOR_ERR_HW);
+    CHECK(f.stby.stby == 1u);
+    CHECK(f.stby.event_count == stby_events + 1u);
+    CHECK(f.driver.enabled == 1u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) != 0u);
+    CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(f.channel_a.channel_enabled == 0u);
+    CHECK(f.channel_b.channel_enabled == 0u);
+    CHECK(f.channel_a.compare == 0u);
+    CHECK(f.channel_b.compare == 0u);
+    CHECK(f.channel_a.in1 == 0u && f.channel_a.in2 == 0u);
+    CHECK(f.channel_b.in1 == 0u && f.channel_b.in2 == 0u);
+    CHECK(Motor_GetOutput(&f.motor_a, &output_a) == MOTOR_OK);
+    CHECK(output_a == MOTOR_OUTPUT_FAULT);
+    CHECK(Motor_GetOutput(&f.motor_b, &output_b) == MOTOR_OK);
+    CHECK(output_b == MOTOR_OUTPUT_DISABLED);
+    CHECK(Motor_Drive(&f.motor_b, MOTOR_DIR_FORWARD, 500u) ==
+          MOTOR_ERR_FAULT);
+
+    /*
+     * STBY is still unknown and Recover's own STBY low write fails. The
+     * latched fault must survive this failed recovery attempt.
+     */
+    f.stby.fail_write_stby = 1u;
+    CHECK(MotorDriver_Recover(&f.driver) == MOTOR_ERR_HW);
+    CHECK(f.stby.stby == 1u);
+    CHECK(f.driver.enabled == 1u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) != 0u);
+    CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(Motor_GetOutput(&f.motor_a, &output_a) == MOTOR_OK);
+    CHECK(output_a == MOTOR_OUTPUT_FAULT);
+
+    CHECK(MotorDriver_Recover(&f.driver) == MOTOR_OK);
+    CHECK(f.stby.stby == 0u);
+    CHECK(f.driver.enabled == 0u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(MotorDriver_IsFaulted(&f.driver) == 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(Motor_GetOutput(&f.motor_a, &output_a) == MOTOR_OK);
+    CHECK(output_a == MOTOR_OUTPUT_DISABLED);
+    CHECK(Motor_GetOutput(&f.motor_b, &output_b) == MOTOR_OK);
+    CHECK(output_b == MOTOR_OUTPUT_DISABLED);
+    CHECK(f.channel_a.channel_enabled == 0u);
+    CHECK(f.channel_b.channel_enabled == 0u);
+}
+
+static void test_channel_fail_safe_continues_callbacks(void)
+{
+    SingleFixture f;
+    MotorOutput output = MOTOR_OUTPUT_FAULT;
+
+    setup_single(&f);
+    CHECK(MotorDriver_Enable(&f.driver) == MOTOR_OK);
+    CHECK(Motor_Drive(&f.motor, MOTOR_DIR_FORWARD, 500u) == MOTOR_OK);
+    FakePort_ClearLog(&f.channel);
+    FakePort_ClearLog(&f.stby);
+    f.channel.fail_set_compare = 1u;
+    f.channel.fail_set_enabled = 1u;
+
+    CHECK(Motor_SetDuty(&f.motor, 600u) == MOTOR_ERR_HW);
+    CHECK(f.channel.event_count == 4u);
+    CHECK(f.channel.events[0].type == FAKE_EVENT_COMPARE);
+    CHECK(f.channel.events[0].value == 30u);
+    CHECK(f.channel.events[1].type == FAKE_EVENT_ENABLE);
+    CHECK(f.channel.events[1].value == 0u);
+    CHECK(f.channel.events[2].type == FAKE_EVENT_COMPARE);
+    CHECK(f.channel.events[2].value == 0u);
+    CHECK(f.channel.events[3].type == FAKE_EVENT_DIRECTION);
+    CHECK(f.channel.events[3].a == 0u && f.channel.events[3].b == 0u);
+    CHECK(f.stby.event_count == 1u);
+    CHECK(f.stby.stby == 0u);
+    CHECK(f.channel.compare == 0u);
+    CHECK(Motor_GetOutput(&f.motor, &output) == MOTOR_OK);
+    CHECK(output == MOTOR_OUTPUT_FAULT);
+    CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+}
+
+static void test_channel_init_failure_pulls_stby_and_safes_other(void)
+{
+    SingleFixture f;
+    FakePort channel_b;
+    MotorConfig cfg_b;
+    MotorHandle motor_b;
+    MotorOutput output = MOTOR_OUTPUT_FAULT;
+    uint16_t stby_events;
+
+    setup_single(&f);
+    CHECK(MotorDriver_Enable(&f.driver) == MOTOR_OK);
+    CHECK(Motor_Drive(&f.motor, MOTOR_DIR_FORWARD, 500u) == MOTOR_OK);
+
+    FakePort_Reset(&channel_b);
+    memset(&motor_b, 0, sizeof(motor_b));
+    channel_b.fail_set_enabled = 1u;
+    make_motor_config(&cfg_b, &f.driver, &channel_b);
+    stby_events = f.stby.event_count;
+
+    CHECK(Motor_Init(&motor_b, &cfg_b) == MOTOR_ERR_HW);
+    CHECK(f.stby.stby == 0u);
+    CHECK(f.stby.event_count == stby_events + 1u);
+    CHECK(f.driver.enabled == 0u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(MotorDriver_IsFaulted(&f.driver) != 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(f.channel.channel_enabled == 0u);
+    CHECK(f.channel.compare == 0u);
+    CHECK(f.channel.in1 == 0u && f.channel.in2 == 0u);
+    CHECK(Motor_GetOutput(&f.motor, &output) == MOTOR_OK);
+    CHECK(output == MOTOR_OUTPUT_DISABLED);
+    CHECK(motor_b.initialized == 0u);
+    CHECK(motor_b.channel.output == MOTOR_OUTPUT_FAULT);
+    CHECK(motor_b.channel.attached == 0u);
+    CHECK(Motor_Drive(&f.motor, MOTOR_DIR_FORWARD, 500u) ==
+          MOTOR_ERR_FAULT);
+
+    CHECK(MotorDriver_Recover(&f.driver) == MOTOR_OK);
+    CHECK(MotorDriver_IsFaulted(&f.driver) == 0u);
+    CHECK(MotorDriver_IsStbyUnknown(&f.driver) == 0u);
+    CHECK(MotorDriver_IsEnabled(&f.driver) == 0u);
+    CHECK(Motor_GetOutput(&f.motor, &output) == MOTOR_OK);
+    CHECK(output == MOTOR_OUTPUT_DISABLED);
+}
+
 static void run_test(const char *name, void (*test)(void))
 {
     int checks_before = g_checks;
@@ -732,6 +931,14 @@ int main(void)
              test_partial_recovery_keeps_fault_latched);
     run_test("test_recovery_stby_failure_keeps_fault_latched",
              test_recovery_stby_failure_keeps_fault_latched);
+    run_test("test_other_channel_blocked_after_channel_fault",
+             test_other_channel_blocked_after_channel_fault);
+    run_test("test_compare_failure_with_stby_low_failure",
+             test_compare_failure_with_stby_low_failure);
+    run_test("test_channel_fail_safe_continues_callbacks",
+             test_channel_fail_safe_continues_callbacks);
+    run_test("test_channel_init_failure_pulls_stby_and_safes_other",
+             test_channel_init_failure_pulls_stby_and_safes_other);
 
     (void)printf("checks=%d failures=%d\n", g_checks, g_failures);
     if (g_failures == 0) {

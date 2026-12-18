@@ -3,9 +3,10 @@
  *
  * TB6612FNG chip-level and channel-level control, with no HAL dependency.
  *
- * The driver owns the shared chip STBY resource. A MotorDriverChannel never
- * writes STBY itself; only MotorDriver_Init(), MotorDriver_Enable(), and
- * MotorDriver_EnterStandby() may change it.
+ * The driver owns the shared chip STBY resource. Channel port callbacks never
+ * access STBY directly. MotorDriver_Init(), MotorDriver_Enable(),
+ * MotorDriver_EnterStandby(), MotorDriver_Recover(), and the driver's
+ * channel-fault safety path are the only places that drive STBY.
  *
  * Initialization contract:
  *   - MotorDriver and MotorDriverChannel objects must be zero-initialized
@@ -21,6 +22,12 @@
  *   - A failed STBY write, or a failed channel safety operation, latches a
  *     driver-level fault. Any channel port failure also latches FAULT on that
  *     channel and latches the driver-level channel-safety fault.
+ *   - On a channel port failure, the failing channel is first given its
+ *     best-effort safe outputs, then the shared STBY is commanded low. Other
+ *     registered channels are also given best-effort safe outputs, including
+ *     when STBY could not be confirmed low. A successful STBY callback records
+ *     enabled=0 and stby_unknown=0; a failed callback records stby_unknown=1.
+ *     These are port-level results, not physical measurements of STBY.
  *   - Normal Drive/SetCompare/Stop/ChannelInit operations do not clear a
  *     latched fault. A failed MotorDriver_EnterStandby() also does not clear it.
  *   - MotorDriver_Recover() first attempts STBY=0 and then safe-disables every
@@ -124,7 +131,10 @@ Motor_Status MotorDriver_Recover(MotorDriver *driver);
  * Channel-level lifecycle.
  *
  * ChannelInit() binds/registers a channel, disables its PWM channel, sets its
- * compare to zero, and drives IN1/IN2 low. It never changes STBY.
+ * compare to zero, and drives IN1/IN2 low. It does not change STBY on success.
+ * A hardware failure during those safe initialization writes enters the same
+ * channel-fault fallback: shared STBY low and best-effort safe outputs for all
+ * registered channels.
  * ChannelInit() is rejected while the driver has a latched fault or unknown
  * STBY state.
  * ChannelDrive() requires STBY=1 and a compare value in 1..max_compare.
