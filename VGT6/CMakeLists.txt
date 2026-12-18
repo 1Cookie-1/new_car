@@ -48,6 +48,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Modules/task_data/task_data.c
     Modules/task_state/task_state.c
     Application/application.c
+    BSP/Motor/motor_driver.c
+    BSP/Motor/motor.c
+    BSP/Motor/motor_stm32.c
+    BSP/Motor/motor_a.c
 )
 
 # Add include paths
@@ -56,6 +60,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Modules/task_data
     Modules/task_state
     Application
+    BSP/Motor
 )
 
 # Add project symbols (macros)
