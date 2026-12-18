@@ -6,7 +6,28 @@
  */
 #include "executor_pc_sim.h"
 
-#include <string.h>   /* memset, memcpy */
+#include <string.h>   /* memset */
+
+/*
+ * 有界字符串复制：目标缓冲区保证以 '\0' 结尾，最多复制 dst_size-1 个字符。
+ * 源参数必须是以 '\0' 结尾的有效 C 字符串；NULL 被视为空字符串。
+ */
+static void sim_copy_text(char *dst, size_t dst_size, const char *src)
+{
+    size_t i;
+
+    if (dst == NULL || dst_size == 0u) {
+        return;
+    }
+    if (src == NULL) {
+        dst[0] = '\0';
+        return;
+    }
+    for (i = 0u; i < (dst_size - 1u) && src[i] != '\0'; ++i) {
+        dst[i] = src[i];
+    }
+    dst[i] = '\0';
+}
 
 /* -------------------------------------------------------------------------
  * 内部队列（执行器侧事件暂存）
@@ -119,12 +140,7 @@ static int sim_display(void *ctx, TaskDisplayKind kind, uint32_t ms, const char 
     }
     s->last_display_kind = kind;
     s->last_display_ms = ms;
-    if (text != NULL) {
-        memcpy(s->last_display_text, text, TASKCODE_TEXT_LEN);
-        s->last_display_text[TASKCODE_TEXT_LEN] = '\0';
-    } else {
-        s->last_display_text[0] = '\0';
-    }
+    sim_copy_text(s->last_display_text, sizeof(s->last_display_text), text);
     s->display_count++;
     return 0;
 }
@@ -267,10 +283,7 @@ void ExecutorPcSim_InjectQrDecoded(ExecutorPcSim *sim, const char *code)
     ev.action = sim->inflight.id;
     ev.session_id = sim->inflight.session_id;
     ev.request_id = sim->inflight.request_id;
-    if (code != NULL) {
-        memcpy(ev.qr_code, code, TASKCODE_TEXT_LEN);
-        ev.qr_code[TASKCODE_TEXT_LEN] = '\0';
-    }
+    sim_copy_text(ev.qr_code, sizeof(ev.qr_code), code);
     sim_q_push(sim, &ev);
     sim_clear_inflight(sim);   /* READ_QR 完成：清除在途簿记 */
 }

@@ -1407,6 +1407,59 @@ static void test_sim_inflight_lifecycle(void)
     CHECK(sim.in_flight == 0u);
 }
 
+static void check_sim_qr_text(const char *input, const char *expected)
+{
+    ExecutorPcSim sim;
+    ExecutorEvent ev;
+    uint8_t count = 0u;
+
+    ExecutorPcSim_Init(&sim);
+    ExecutorPcSim_InjectQrDecoded(&sim, input);
+    CHECK(ExecutorPcSim_Executor.poll(&sim, &ev, 1u, &count, 0u) == EXEC_POLL_OK);
+    CHECK(count == 1u);
+    CHECK(ev.id == EXEC_EVT_QR_DECODED);
+    CHECK(ev.qr_code[TASKCODE_TEXT_LEN] == '\0');
+    CHECK(strcmp(ev.qr_code, expected) == 0);
+}
+
+static void check_sim_display_text(const char *input, const char *expected)
+{
+    ExecutorPcSim sim;
+
+    ExecutorPcSim_Init(&sim);
+    CHECK(ExecutorPcSim_Executor.display(&sim, TASK_DISPLAY_TASK_CODE,
+                                         1234u, input) == 0);
+    CHECK(sim.display_count == 1u);
+    CHECK(sim.last_display_kind == TASK_DISPLAY_TASK_CODE);
+    CHECK(sim.last_display_ms == 1234u);
+    CHECK(sim.last_display_text[TASKCODE_TEXT_LEN] == '\0');
+    CHECK(strcmp(sim.last_display_text, expected) == 0);
+}
+
+static void test_sim_text_copy_bounds_qr(void)
+{
+    const char *text15 = "123456789012345";
+    const char *text20 = "12345678901234567890";
+
+    check_sim_qr_text("", "");
+    check_sim_qr_text("abc", "abc");
+    check_sim_qr_text(text15, text15);
+    check_sim_qr_text(text20, text15);
+    check_sim_qr_text(NULL, "");
+}
+
+static void test_sim_text_copy_bounds_display(void)
+{
+    const char *text15 = "123456789012345";
+    const char *text20 = "12345678901234567890";
+
+    check_sim_display_text("", "");
+    check_sim_display_text("abc", "abc");
+    check_sim_display_text(text15, text15);
+    check_sim_display_text(text20, text15);
+    check_sim_display_text(NULL, "");
+}
+
 static void test_getstatus_value_copy(void)
 {
     ApplicationContext app;
@@ -1537,6 +1590,8 @@ int main(void)
     test_abort_during_move_stop_fail();
     test_start_async_value_copy();
     test_sim_inflight_lifecycle();
+    test_sim_text_copy_bounds_qr();
+    test_sim_text_copy_bounds_display();
     test_getstatus_value_copy();
     test_now_ms_wrap();
 
