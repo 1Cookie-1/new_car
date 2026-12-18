@@ -62,6 +62,153 @@ static TaskEvent ev_ack(TaskEventId id, uint32_t sid, uint32_t rid)
     return e;
 }
 
+/*
+ * 检查一个 TaskAction 是否满足 TaskState 当前生成合同。
+ *
+ * 未使用的业务字段必须为 0；使用中的字段只检查其实际生成范围。
+ * STACK 的目标位置关系按当前 TaskData 校验，但不把尚未确认的
+ * 码垛顺序策略或其他比赛规则写进测试合同。
+ */
+static void check_action_contract(const TaskStateCtx *c, const TaskAction *a)
+{
+    CHECK(c != NULL);
+    CHECK(a != NULL);
+    if (c == NULL || a == NULL) {
+        return;
+    }
+
+    CHECK(a->session_id == c->session_id);
+    CHECK(a->id >= TASK_ACTION_MOVE && a->id <= TASK_ACTION_DISPLAY);
+
+    switch (a->id) {
+    case TASK_ACTION_MOVE:
+        CHECK(a->request_id > 0u);
+        CHECK(a->zone >= TASK_ZONE_QR && a->zone <= TASK_ZONE_START);
+        CHECK(a->batch == 0u);
+        CHECK(a->item == 0u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code == 0u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        break;
+    case TASK_ACTION_READ_QR:
+        CHECK(a->request_id > 0u);
+        CHECK(a->zone == 0u);
+        CHECK(a->batch == 0u);
+        CHECK(a->item == 0u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code == 0u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        break;
+    case TASK_ACTION_PICK:
+        CHECK(a->request_id > 0u);
+        CHECK(a->zone == 0u);
+        CHECK(a->batch <= 1u);
+        CHECK(a->item <= 2u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code == 0u);
+        CHECK(a->color >= 1u && a->color <= 6u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        break;
+    case TASK_ACTION_PLACE_ON_BODY:
+        CHECK(a->request_id > 0u);
+        CHECK(a->zone == 0u);
+        CHECK(a->batch <= 1u);
+        CHECK(a->item <= 2u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code == 0u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        break;
+    case TASK_ACTION_PLACE:
+        CHECK(a->request_id > 0u);
+        CHECK(a->zone == TASK_ZONE_COARSE || a->zone == TASK_ZONE_STAGING);
+        CHECK(a->batch <= 1u);
+        CHECK(a->item <= 2u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code <= 9u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        break;
+    case TASK_ACTION_RETRIEVE:
+        CHECK(a->request_id > 0u);
+        CHECK(a->zone == TASK_ZONE_COARSE);
+        CHECK(a->batch <= 1u);
+        CHECK(a->item <= 2u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code <= 9u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        break;
+    case TASK_ACTION_STACK:
+        CHECK(a->request_id > 0u);
+        CHECK(a->zone == TASK_ZONE_STAGING);
+        CHECK(a->batch == 1u);
+        CHECK(a->item <= 2u);
+        CHECK(a->target_item <= 2u);
+        CHECK(a->position_code <= 9u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        CHECK(c->task_loaded != 0u);
+        if (c->task_loaded != 0u && a->target_item <= 2u) {
+            CHECK(a->position_code ==
+                  c->task.first.coarse_staging_pos[a->target_item]);
+        }
+        break;
+    case TASK_ACTION_STOP:
+        CHECK(a->request_id == 0u);
+        CHECK(a->zone == 0u);
+        CHECK(a->batch == 0u);
+        CHECK(a->item == 0u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code == 0u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind == 0u);
+        CHECK(a->display_ms == 0u);
+        break;
+    case TASK_ACTION_DISPLAY:
+        CHECK(a->request_id == 0u);
+        CHECK(a->zone == 0u);
+        CHECK(a->batch == 0u);
+        CHECK(a->item == 0u);
+        CHECK(a->target_item == 0u);
+        CHECK(a->position_code == 0u);
+        CHECK(a->color == 0u);
+        CHECK(a->display_kind >= TASK_DISPLAY_TASK_CODE &&
+              a->display_kind <= TASK_DISPLAY_FAULT);
+        CHECK(a->display_ms == 0u);
+        break;
+    default:
+        CHECK(0);
+        break;
+    }
+}
+
+static void check_action_batch_contract(const TaskStateCtx *c,
+                                        const TaskActionBatch *batch)
+{
+    uint8_t i;
+
+    CHECK(c != NULL);
+    CHECK(batch != NULL);
+    if (c == NULL || batch == NULL) {
+        return;
+    }
+    CHECK(batch->count <= TASK_ACTION_BATCH_MAX);
+
+    for (i = 0u; i < batch->count && i < TASK_ACTION_BATCH_MAX; ++i) {
+        check_action_contract(c, &batch->actions[i]);
+    }
+}
+
 /* 发送单个异步动作的回执并断言状态/动作，返回下一个 request_id */
 static uint32_t ack1(TaskStateCtx *c, TaskEventId id, uint32_t sid, uint32_t rid,
                      TaskStateId st, TaskActionId act)
@@ -70,6 +217,7 @@ static uint32_t ack1(TaskStateCtx *c, TaskEventId id, uint32_t sid, uint32_t rid
     TaskActionBatch out;
     TaskState_Status s = TaskState_Event(c, &e, 0u, &out);
     CHECK(s == TASK_STATUS_OK);
+    check_action_batch_contract(c, &out);
     CHECK(c->state == st);
     CHECK(out.count == 1);
     CHECK(out.actions[0].id == act);
@@ -98,6 +246,7 @@ static uint32_t drive_pick(TaskStateCtx *c, uint32_t sid, uint32_t rid0,
         TaskActionBatch out;
         e = ev_ack(TASK_EVENT_PICK_DONE, sid, rid);
         CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(c, &out);
         CHECK(c->state == pick_state);
         CHECK(out.count == 1);
         CHECK(out.actions[0].id == TASK_ACTION_PLACE_ON_BODY);
@@ -108,6 +257,7 @@ static uint32_t drive_pick(TaskStateCtx *c, uint32_t sid, uint32_t rid0,
 
         e = ev_ack(TASK_EVENT_BODY_LOADED, sid, rid);
         CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(c, &out);
         CHECK(c->stage[batch][i] == TASK_ITEM_ON_BODY);
         if (i < 2u) {
             CHECK(c->state == pick_state);
@@ -138,6 +288,7 @@ static uint32_t drive_coarse_place(TaskStateCtx *c, uint32_t sid, uint32_t rid0,
         TaskEvent e = ev_ack(TASK_EVENT_PLACE_DONE, sid, rid);
         TaskActionBatch out;
         CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(c, &out);
         CHECK(c->stage[batch][i] == TASK_ITEM_COARSE_PLACED);
         if (i < 2u) {
             CHECK(c->state == place_state);
@@ -172,6 +323,7 @@ static uint32_t drive_retrieve(TaskStateCtx *c, uint32_t sid, uint32_t rid0,
         TaskEvent e = ev_ack(TASK_EVENT_RETRIEVE_DONE, sid, rid);
         TaskActionBatch out;
         CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(c, &out);
         CHECK(c->stage[batch][i] == TASK_ITEM_RETRIEVED);
         if (i < 2u) {
             CHECK(c->state == retrieve_state);
@@ -201,6 +353,7 @@ static uint32_t drive_staging_place(TaskStateCtx *c, uint32_t sid, uint32_t rid0
         TaskEvent e = ev_ack(TASK_EVENT_PLACE_DONE, sid, rid);
         TaskActionBatch out;
         CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(c, &out);
         CHECK(c->stage[0][i] == TASK_ITEM_FINAL_PLACED);
         if (i < 2u) {
             CHECK(c->state == TASK_STATE_STAGING_PLACE1);
@@ -231,6 +384,7 @@ static uint32_t drive_stack(TaskStateCtx *c, uint32_t sid, uint32_t rid0,
         TaskEvent e = ev_ack(TASK_EVENT_STACK_DONE, sid, rid);
         TaskActionBatch out;
         CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(c, &out);
         CHECK(c->stage[1][i] == TASK_ITEM_FINAL_PLACED);
         if (i < 2u) {
             CHECK(c->state == TASK_STATE_STACK2);
@@ -316,6 +470,7 @@ static void test_self_test_and_start(void)
     /* SELF_TEST_FAIL → FAULT，输出 STOP + DISPLAY(FAULT) */
     e = ev_sys(TASK_EVENT_SELF_TEST_FAIL, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_SELF_TEST);
     CHECK(out.count == 2u);
@@ -329,11 +484,13 @@ static void test_self_test_and_start(void)
     CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
     e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_IDLE);
     CHECK(out.count == 0u);
 
     e = ev_sys(TASK_EVENT_START, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_MOVE_TO_QR);
     CHECK(c.run_started == 1u);
     CHECK(c.run_start_ms == 0u);
@@ -369,10 +526,12 @@ static void test_full_flow(void)
 
     e = ev_sys(TASK_EVENT_SELF_TEST_DONE, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_IDLE);
 
     e = ev_sys(TASK_EVENT_START, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_MOVE_TO_QR);
     CHECK(out.actions[0].request_id == 1u);
     rid = 1u;
@@ -384,6 +543,7 @@ static void test_full_flow(void)
     e = ev_ack(TASK_EVENT_QR_READ_OK, sid, rid);
     e.task = &td;
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_MOVE_TO_RAW1);
     CHECK(c.task_loaded == 1u);
     CHECK(c.task.first.colors[0] == TASK_COLOR_RED);
@@ -399,6 +559,7 @@ static void test_full_flow(void)
     {
         e = ev_ack(TASK_EVENT_MOVE_DONE, sid, rid);
         CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(&c, &out);
         CHECK(c.state == TASK_STATE_PICK1);
         CHECK(out.count == 1u);
         CHECK(out.actions[0].id == TASK_ACTION_PICK);
@@ -426,6 +587,7 @@ static void test_full_flow(void)
     {
         e = ev_ack(TASK_EVENT_MOVE_DONE, sid, rid);
         CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(&c, &out);
         CHECK(c.state == TASK_STATE_PICK2);
         CHECK(out.actions[0].id == TASK_ACTION_PICK);
         CHECK(out.actions[0].batch == 1u);
@@ -447,6 +609,7 @@ static void test_full_flow(void)
     {
         e = ev_ack(TASK_EVENT_MOVE_DONE, sid, rid);
         CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(&c, &out);
         CHECK(c.state == TASK_STATE_STACK2);
         CHECK(out.count == 1u);
         CHECK(out.actions[0].id == TASK_ACTION_STACK);
@@ -465,6 +628,7 @@ static void test_full_flow(void)
     {
         e = ev_ack(TASK_EVENT_MOVE_DONE, sid, rid);
         CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+        check_action_batch_contract(&c, &out);
         CHECK(c.state == TASK_STATE_DONE);
         CHECK(out.count == 2u);
         CHECK(out.actions[0].id == TASK_ACTION_STOP);
@@ -608,6 +772,7 @@ static void test_qr_retry(void)
     /* 第 3 次失败 → 耗尽 → FAULT */
     e = ev_ack(TASK_EVENT_QR_READ_FAIL, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_QR_RETRY_EXHAUSTED);
     CHECK(out.count == 2u);
@@ -694,6 +859,7 @@ static void test_timeout(void)
     CHECK(out.count == 0u);
     /* 超时 → FAULT(STATE_TIMEOUT) */
     CHECK(TaskState_Tick(&c, 5000u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_STATE_TIMEOUT);
     CHECK(out.count == 2u);
@@ -709,6 +875,7 @@ static void test_timeout(void)
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
     CHECK(c.run_start_ms == 0u);
     CHECK(TaskState_Tick(&c, 30000u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_GLOBAL_TIMEOUT);
 }
@@ -734,6 +901,7 @@ static void test_fault(void)
     e = ev_ack(TASK_EVENT_ACTION_FAILED, sid, rid);
     e.reason = (uint8_t)TASK_FAIL_MECHANISM;
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
     CHECK(c.fault_action == TASK_ACTION_MOVE);
@@ -748,6 +916,7 @@ static void test_fault(void)
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
     e = ev_sys(TASK_EVENT_ITEM_DROPPED, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ITEM_DROPPED);
 
@@ -757,6 +926,7 @@ static void test_fault(void)
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
     e = ev_sys(TASK_EVENT_ABORT, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ABORT);
 }
@@ -772,6 +942,7 @@ static uint32_t init_to_move_qr(TaskStateCtx *c, const TaskStateCfg *cfg, uint32
     CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
     e = ev_sys(TASK_EVENT_START, sid);
     CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(c, &out);
     CHECK(c->state == TASK_STATE_MOVE_TO_QR);
     return out.actions[0].request_id;
 }
@@ -792,6 +963,7 @@ static void test_action_failed_reason(void)
     e = ev_ack(TASK_EVENT_ACTION_FAILED, 1u, rid);
     e.reason = (uint8_t)TASK_FAIL_EXECUTOR;
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
     CHECK(c.fault_action == TASK_ACTION_MOVE);
@@ -802,6 +974,7 @@ static void test_action_failed_reason(void)
     e = ev_ack(TASK_EVENT_ACTION_FAILED, 2u, rid);
     e.reason = (uint8_t)TASK_FAIL_LOST_TARGET;
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
     CHECK(c.fault_action == TASK_ACTION_MOVE);
@@ -812,6 +985,7 @@ static void test_action_failed_reason(void)
     e = ev_ack(TASK_EVENT_ACTION_FAILED, 3u, rid);
     e.reason = (uint8_t)TASK_FAIL_NONE;
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
     CHECK(c.fault_action == TASK_ACTION_MOVE);
@@ -822,6 +996,7 @@ static void test_action_failed_reason(void)
     e = ev_ack(TASK_EVENT_ACTION_FAILED, 4u, rid);
     e.reason = (uint8_t)(TASK_FAIL_LOST_TARGET + 1u);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ACTION_FAILED);
     CHECK(c.fail_reason == TASK_FAIL_EXECUTOR);
@@ -839,6 +1014,7 @@ static void test_fault_sticky(void)
     CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
     e = ev_sys(TASK_EVENT_ABORT, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
 
     /* 普通事件不能退出 FAULT，输出保持空 */
@@ -879,6 +1055,7 @@ static void test_executor_error(void)
 
     e = ev_sys(TASK_EVENT_EXECUTOR_ERROR, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_EXECUTOR_ERROR);
     /* 4) 产生 STOP + DISPLAY(FAULT) 动作 */
@@ -915,9 +1092,11 @@ static void test_executor_error(void)
     CHECK(TaskState_Init(&c, &cfg, sid, 0u) == TASK_STATUS_OK);
     e = ev_sys(TASK_EVENT_ABORT, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.fault == TASK_FAULT_ABORT);
     e = ev_sys(TASK_EVENT_EXECUTOR_ERROR, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_ABORT);   /* 保持原故障，不被覆盖 */
     CHECK(out.count == 0u);
@@ -935,6 +1114,7 @@ static void test_executor_error(void)
 
     e = ev_sys(TASK_EVENT_EXECUTOR_ERROR, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_EXECUTOR_ERROR);
     CHECK(c.outstanding_request_id == 0u);
@@ -964,6 +1144,7 @@ static void test_request_id_boundary(void)
     c.request_seq = UINT32_MAX;
     e = ev_sys(TASK_EVENT_START, sid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_REQUEST_ID_EXHAUSTED);
     CHECK(out.count == 2u);
@@ -1139,12 +1320,14 @@ static uint32_t drive_to_move_staging2(TaskStateCtx *c, TaskStateCfg *cfg, uint3
     CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
     e = ev_sys(TASK_EVENT_START, sid);
     CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(c, &out);
     rid = out.actions[0].request_id;
     rid = ack1(c, TASK_EVENT_MOVE_DONE, sid, rid, TASK_STATE_READ_QR, TASK_ACTION_READ_QR);
 
     e = ev_ack(TASK_EVENT_QR_READ_OK, sid, rid);
     e.task = td;
     CHECK(TaskState_Event(c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(c, &out);
     CHECK(c->state == TASK_STATE_MOVE_TO_RAW1);
     rid = out.actions[1].request_id;   /* MOVE(RAW) */
 
@@ -1186,6 +1369,7 @@ static void test_qr_retry_zero(void)
 
     e = ev_ack(TASK_EVENT_QR_READ_FAIL, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_QR_RETRY_EXHAUSTED);
     CHECK(out.count == 2u);
@@ -1220,6 +1404,7 @@ static void test_qr_retry_max255(void)
     }
     e = ev_ack(TASK_EVENT_QR_READ_FAIL, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_QR_RETRY_EXHAUSTED);
     CHECK(c.qr_attempts == 255u);
@@ -1259,6 +1444,7 @@ static void test_stack_no_color_match_entry(void)
 
     e = ev_ack(TASK_EVENT_MOVE_DONE, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_STACK_NO_COLOR_MATCH);
     CHECK(out.count == 2u);
@@ -1302,6 +1488,7 @@ static void test_stack_no_color_match_advance(void)
 
     e = ev_ack(TASK_EVENT_MOVE_DONE, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_STACK2);
     CHECK(out.actions[0].id == TASK_ACTION_STACK);
     CHECK(out.actions[0].target_item == 0u);
@@ -1309,6 +1496,7 @@ static void test_stack_no_color_match_advance(void)
 
     e = ev_ack(TASK_EVENT_STACK_DONE, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_STACK2);
     CHECK(out.actions[0].id == TASK_ACTION_STACK);
     CHECK(out.actions[0].target_item == 1u);
@@ -1316,11 +1504,63 @@ static void test_stack_no_color_match_advance(void)
 
     e = ev_ack(TASK_EVENT_STACK_DONE, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_STACK_NO_COLOR_MATCH);
     CHECK(out.count == 2u);
     CHECK(c.outstanding_request_id == 0u);
     CHECK(c.outstanding_action == TASK_ACTION_NONE);
+}
+
+/*
+ * 位置编码透传边界：TaskData 允许 0..9 原始数字。
+ * 这里通过公开 TaskState 流程验证 0 和 9 会进入 PLACE/RETRIEVE/STACK
+ * 动作的 position_code，且不会把物理位置含义写进合同。
+ */
+static void test_position_code_bounds(void)
+{
+    TaskStateCtx c;
+    TaskStateCfg cfg;
+    TaskActionBatch out;
+    TaskEvent e;
+    TaskData td;
+    TaskCode_ParseResult pr;
+    uint32_t sid = 1u;
+    uint32_t rid;
+    const TaskColor c0[3] = { TASK_COLOR_RED, TASK_COLOR_BLACK, TASK_COLOR_LIGHT_BLUE };
+    const TaskColor c1[3] = { TASK_COLOR_BLACK, TASK_COLOR_RED, TASK_COLOR_LIGHT_BLUE };
+    const uint8_t p0[3] = { 0u, 0u, 9u };
+    const uint8_t p1[3] = { 9u, 0u, 9u };
+    const uint8_t stack_targets[3] = { 1u, 0u, 2u };
+    const uint8_t stack_positions[3] = { 0u, 0u, 9u };
+
+    memset(&cfg, 0, sizeof(cfg));
+    memset(&td, 0, sizeof(td));
+
+    /* 颜色为 156 / 516，位置组为 009 / 909，均属于当前 TaskData 允许范围。 */
+    CHECK(TaskCode_Parse("156+009+516+909", 16u, &pr) == TASKCODE_PARSE_OK);
+    CHECK(TaskData_Build(&pr, &td) == TASK_DATA_OK);
+    CHECK(td.first.coarse_staging_pos[0] == 0u);
+    CHECK(td.first.coarse_staging_pos[1] == 0u);
+    CHECK(td.first.coarse_staging_pos[2] == 9u);
+    CHECK(td.second.coarse_pos[0] == 9u);
+    CHECK(td.second.coarse_pos[1] == 0u);
+    CHECK(td.second.coarse_pos[2] == 9u);
+
+    rid = drive_to_move_staging2(&c, &cfg, sid, &td, c0, c1, p0, p1);
+
+    e = ev_ack(TASK_EVENT_MOVE_DONE, sid, rid);
+    CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
+    CHECK(c.state == TASK_STATE_STACK2);
+    CHECK(out.count == 1u);
+    CHECK(out.actions[0].id == TASK_ACTION_STACK);
+    CHECK(out.actions[0].target_item == 1u);
+    CHECK(out.actions[0].position_code == 0u);
+    rid = out.actions[0].request_id;
+
+    rid = drive_stack(&c, sid, rid, stack_targets, stack_positions);
+    CHECK(c.state == TASK_STATE_RETURN);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1372,6 +1612,7 @@ static void test_qr_rejected(void)
     /* 正确回执 → FAULT(RULE_NOT_CONFIRMED) + STOP + DISPLAY(FAULT) */
     e = ev_ack(TASK_EVENT_QR_REJECTED, sid, rid);
     CHECK(TaskState_Event(&c, &e, 0u, &out) == TASK_STATUS_OK);
+    check_action_batch_contract(&c, &out);
     CHECK(c.state == TASK_STATE_FAULT);
     CHECK(c.fault == TASK_FAULT_RULE_NOT_CONFIRMED);
     CHECK(c.outstanding_request_id == 0u);
@@ -1391,6 +1632,7 @@ int main(void)
     test_init();
     test_self_test_and_start();
     test_full_flow();
+    test_position_code_bounds();
     test_qr();
     test_qr_retry();
     test_qr_retry_zero();
