@@ -1,20 +1,19 @@
 /*
  * motor_stm32.c
  *
- * STM32F4 HAL port implementation for MotorA and future shared-timer motor
- * channels.
+ * MotorA 以及未来共享定时器的电机通道所使用的 STM32F4 HAL（硬件抽象层）
+ * 端口实现。
  *
- * Important TIM1 behavior:
- *   - TIM1 is an advanced-control timer. A PWM channel is not visible at the
- *     pin until CCxE is set and MOE is enabled; CEN then makes the timer run.
- *   - HAL_TIM_PWM_Start() enables the channel, MOE, and CEN together.
- *   - HAL_TIM_PWM_Stop() disables the channel, MOE, and CEN together. Using it
- *     for one channel would therefore stop every channel sharing that timer.
+ * 重要的 TIM1 行为：
+ *   - TIM1 是高级控制定时器（advanced-control timer）。只有置位 CCxE 并使能
+ *     MOE 后，PWM（脉宽调制）通道才会出现在引脚上；随后 CEN 使定时器运行。
+ *   - HAL_TIM_PWM_Start() 会同时使能通道、MOE 和 CEN。
+ *   - HAL_TIM_PWM_Stop() 会同时禁用通道、MOE 和 CEN。因此，对单个通道使用它
+ *     会停止共享该定时器的所有通道。
  *
- * This port owns a timer's registered channels, per-channel CCxE bits,
- * CEN, and MOE. CEN/MOE are changed only when this manager has no active
- * channel and the actual CCER bits show no enabled channel. The timer's
- * PSC/ARR/PWM mode is never changed here.
+ * 该端口拥有定时器的已注册通道、每个通道的 CCxE 位、CEN 和 MOE。
+ * 只有在本管理器没有活动通道，且实际 CCER 位显示没有使能通道时，
+ * 才会改变 CEN/MOE。本模块从不修改定时器的 PSC/ARR/PWM 模式。
  */
 #include "motor_stm32.h"
 
@@ -24,10 +23,9 @@
 #define MOTOR_STM32_CHANNEL_INVALID   0xFFu
 
 /*
- * Explicit module-level ownership table. This is the only global state in the
- * module and exists solely to reject two manager objects for the same TIM
- * instance. All channel and timer runtime state stays in the caller-owned
- * objects. No dynamic allocation or RTOS is involved.
+ * 显式的模块级所有权表。这是模块中唯一的全局状态，仅用于拒绝两个管理器对象
+ * 同时拥有同一个 TIM 实例。所有通道和定时器运行时状态都保存在调用者拥有的
+ * 对象中。不使用动态内存分配，也不依赖 RTOS。
  */
 static MotorStm32PwmTimer *s_timer_owners[MOTOR_STM32_TIMER_OWNER_SLOTS];
 
@@ -154,9 +152,8 @@ static uint8_t channel_is_registered(const MotorStm32PwmTimer *timer,
 }
 
 /*
- * Stop the hardware timer only when the manager has no active channel and
- * the actual CCER bits show no enabled channel (including complementary
- * outputs). This must be the only place that touches global CEN/MOE.
+ * 只有当管理器没有活动通道，并且实际 CCER 位显示没有使能通道
+ * （包括互补输出）时，才停止硬件定时器。这里必须是唯一修改全局 CEN/MOE 的地方。
  */
 static void timer_stop_if_idle(MotorStm32PwmTimer *timer)
 {
@@ -187,11 +184,10 @@ static Motor_Status write_compare(MotorStm32PwmChannel *channel,
     TIM_HandleTypeDef *htim = channel->timer->htim;
 
     /*
-     * The generated CubeMX configuration enables OCxPE. For the safe boundary
-     * values 0 (short brake / direction-transition) and max_compare (COAST's
-     * PWM=1 and 100% drive), write immediately so an old preloaded compare
-     * value cannot leak into a direction change. Intermediate duty updates
-     * keep the normal preload behavior.
+     * 生成的 CubeMX 配置启用了 OCxPE。对于安全边界值 0（短刹车/方向切换）
+     * 和 max_compare（COAST 的 PWM=1 以及 100% 驱动），应立即写入，
+     * 以免旧的预装载（Preload）比较值泄漏到方向切换过程中。
+     * 中间占空比更新保留正常的预装载行为。
      */
     if ((compare == 0u || compare >= channel->max_compare) &&
         channel_preload_enabled(channel)) {
@@ -203,9 +199,8 @@ static Motor_Status write_compare(MotorStm32PwmChannel *channel,
     }
 
     /*
-     * HAL compare access is void. Read back the preload register so the port
-     * can report a write that did not take effect. This is a register-level
-     * check, not a measurement of the physical output pin.
+     * HAL 的比较值写入函数返回 void。这里回读预装载（Preload）寄存器，
+     * 以便端口能够报告未生效的写入。这是寄存器级检查，不是对物理输出引脚的测量。
      */
     if (channel_ccr_value(channel) != (uint32_t)compare) {
         return MOTOR_ERR_HW;
@@ -245,7 +240,7 @@ Motor_Status MotorStm32PwmTimer_Init(MotorStm32PwmTimer *timer,
         return MOTOR_ERR_STATE;
     }
     if (timer_owner_for(htim->Instance) != NULL) {
-        return MOTOR_ERR_STATE;  /* Another manager owns this TIM. */
+        return MOTOR_ERR_STATE;  /* 另一个管理器已经拥有该 TIM。 */
     }
 
     owner_slot = timer_owner_free_slot();
@@ -345,17 +340,17 @@ Motor_Status MotorStm32PwmChannel_Init(MotorStm32PwmChannel *channel,
 
     registered = channel_is_registered(timer, channel);
     if (registered) {
-        /* Same object: reinitialization is allowed without touching others. */
+        /* 同一对象：允许重新初始化，且不影响其他通道。 */
         if (timer->channels[slot] != channel ||
             channel->timer != timer || channel->channel != tim_channel) {
             return MOTOR_ERR_STATE;
         }
     } else {
         if (timer->channels[slot] != NULL) {
-            return MOTOR_ERR_STATE;  /* Channel slot owned by another object. */
+            return MOTOR_ERR_STATE;  /* 该通道槽位已被另一个对象占用。 */
         }
         if (channel->initialized) {
-            return MOTOR_ERR_STATE;  /* Move only through Deinit/Init. */
+            return MOTOR_ERR_STATE;  /* 更换通道归属前必须先 Deinit 再 Init。 */
         }
         for (i = 0u; i < 4u; ++i) {
             if (timer->channels[i] == channel) {
@@ -366,7 +361,7 @@ Motor_Status MotorStm32PwmChannel_Init(MotorStm32PwmChannel *channel,
 
     tim = timer->htim->Instance;
     if (((uint32_t)tim->ARR + 1u) != (uint32_t)timer->max_compare) {
-        return MOTOR_ERR_STATE;  /* PSC/ARR changed after Timer_Init. */
+        return MOTOR_ERR_STATE;  /* Timer_Init 之后 PSC/ARR 发生了变化。 */
     }
     enable_bit = channel_ccer_enable_bit(tim_channel);
     bit = 1u << slot;
@@ -375,9 +370,8 @@ Motor_Status MotorStm32PwmChannel_Init(MotorStm32PwmChannel *channel,
     }
 
     /*
-     * Only this channel's output-enable bit is cleared. If this was the last
-     * active channel, the common timer stop helper runs; otherwise CEN/MOE
-     * and every other channel remain untouched.
+     * 只清除当前通道的输出使能位。如果它是最后一个活动通道，
+     * 才会运行公共定时器停止辅助函数；否则 CEN/MOE 和其他通道保持不动。
      */
     tim->CCER &= ~enable_bit;
     if ((timer->active_mask & bit) != 0u) {
@@ -388,8 +382,8 @@ Motor_Status MotorStm32PwmChannel_Init(MotorStm32PwmChannel *channel,
     }
 
     /*
-     * Channel initialization is a controlled setup operation. The channel
-     * is already disabled above, so zeroing its compare cannot create a pulse.
+     * 通道初始化是受控的设置操作。此时通道已经在上方被禁用，
+     * 因此把比较值清零不会产生脉冲。
      */
     __HAL_TIM_SET_COMPARE(timer->htim, tim_channel, 0u);
 

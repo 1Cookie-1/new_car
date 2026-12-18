@@ -1,9 +1,9 @@
 /*
  * motor_types.h
  *
- * Pure-C common types for the motor BSP.
+ * 电机 BSP（板级支持包）的纯 C 公共类型定义。
  *
- * This header intentionally has no STM32 HAL dependency.
+ * 本头文件有意不依赖 STM32 HAL（硬件抽象层）。
  */
 #ifndef MOTOR_TYPES_H
 #define MOTOR_TYPES_H
@@ -14,18 +14,18 @@
 extern "C" {
 #endif
 
-/* Requested duty is expressed in permille and quantized by the PWM port. */
+/* 请求占空比以千分比（‰）表示，由 PWM（脉宽调制）端口负责量化。 */
 #define MOTOR_DUTY_MAX 1000u
 
 typedef enum {
     MOTOR_OK = 0,
-    MOTOR_ERR_ARG,             /* Null pointer, invalid field, or bad channel. */
-    MOTOR_ERR_NOT_INIT,        /* The driver or channel has not been initialized. */
-    MOTOR_ERR_DUTY_RANGE,      /* Requested duty is outside 1..MOTOR_DUTY_MAX. */
-    MOTOR_ERR_STATE,           /* Operation is not valid in the current state. */
-    MOTOR_ERR_STANDBY,         /* The shared driver is in STBY=0. */
-    MOTOR_ERR_HW,              /* The hardware port reported a failure. */
-    MOTOR_ERR_FAULT            /* The channel is latched in a fault state. */
+    MOTOR_ERR_ARG,             /* 空指针、无效字段或错误通道。 */
+    MOTOR_ERR_NOT_INIT,        /* 驱动器或通道尚未初始化。 */
+    MOTOR_ERR_DUTY_RANGE,      /* 请求占空比超出 1..MOTOR_DUTY_MAX 范围。 */
+    MOTOR_ERR_STATE,           /* 当前状态下该操作无效。 */
+    MOTOR_ERR_STANDBY,         /* 共享驱动器处于 STBY（待机控制）=0 状态。 */
+    MOTOR_ERR_HW,              /* 硬件端口返回失败。 */
+    MOTOR_ERR_FAULT            /* 通道已锁存在故障状态。 */
 } Motor_Status;
 
 typedef enum {

@@ -1,9 +1,9 @@
 /*
  * motor_a.c
  *
- * STM32F407VGT6 MotorA board configuration. It wires the STM32 TIM1/GPIO port
- * to the shared TB6612FNG driver and one channel. B/C/D can follow the same
- * pattern while sharing the Motor and MotorDriver implementation.
+ * STM32F407VGT6 的 MotorA 板级配置。它将 STM32 的 TIM1/GPIO 端口绑定到
+ * 共享的 TB6612FNG 驱动器及其一个通道。B/C/D 可以沿用相同模式，
+ * 同时共用 Motor 和 MotorDriver 实现。
  */
 #include "motor_a.h"
 
@@ -13,7 +13,7 @@
 
 #include <stddef.h>
 
-#define MOTOR_A_MAX_COMPARE 50u  /* ARR=49, so ARR+1=50. */
+#define MOTOR_A_MAX_COMPARE 50u  /* ARR=49，因此 ARR+1=50。 */
 
 static MotorStm32PwmTimer s_tim1;
 static MotorStm32PwmChannel s_tim1_ch1;

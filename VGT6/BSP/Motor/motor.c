@@ -1,8 +1,8 @@
 /*
  * motor.c
  *
- * Pure-C Motor channel orchestration. This file does not include STM32 HAL
- * headers. TB6612FNG-specific electrical semantics remain in motor_driver.c.
+ * 纯 C 的 Motor 通道编排层。本文件不包含 STM32 HAL 头文件。
+ * TB6612FNG 相关的电气语义仍保留在 motor_driver.c 中。
  */
 #include "motor.h"
 
@@ -13,10 +13,10 @@ static uint16_t duty_to_compare(uint16_t duty_permille, uint16_t max_compare)
     uint32_t numerator;
 
     /*
-     * The API is expressed in permille, but TIM1 with ARR=49 resolves only 50
-     * compare steps. Round upward so a non-zero request never becomes zero and
-     * 1000 permille maps exactly to max_compare. Zero permille is rejected
-     * before this function is called and has no stop-mode meaning.
+     * API 以千分比（‰）表达占空比，但 TIM1 在 ARR=49 时只有 50 个比较值步进。
+     * 这里采用向上取整，确保非零请求不会被量化为 0，同时让 1000 千分比
+     * 精确映射到 max_compare。0 千分比在调用本函数前已被拒绝，
+     * 不表示任何停机模式。
      */
     numerator = (uint32_t)duty_permille * (uint32_t)max_compare;
     numerator += (MOTOR_DUTY_MAX - 1u);

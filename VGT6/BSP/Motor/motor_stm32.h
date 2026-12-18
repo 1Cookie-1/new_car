@@ -1,14 +1,14 @@
 /*
  * motor_stm32.h
  *
- * STM32F4 port for the motor BSP. This is the only motor layer that includes
- * STM32 HAL types.
+ * 电机 BSP（板级支持包）的 STM32F4 端口。该层是电机模块中唯一包含
+ * STM32 HAL（硬件抽象层）类型的层。
  *
- * The PwmTimer object represents one hardware timer shared by one or more
- * channels. It owns the timer's channel registrations, channel enable bits,
- * CEN and MOE. Only one manager object may own a given TIM instance at a time.
- * Do not mix this manager's channel start/stop with HAL_TIM_PWM_Start() or
- * HAL_TIM_PWM_Stop(), because those HAL calls affect the whole timer.
+ * MotorStm32PwmTimer 对象表示一个由一个或多个通道共享的硬件定时器（Timer）。
+ * 它拥有定时器的通道注册关系、通道使能位、CEN 和 MOE。同一时刻，
+ * 只允许一个管理器对象拥有给定的 TIM 实例。不要把这个管理器的通道启停
+ * 与 HAL_TIM_PWM_Start() 或 HAL_TIM_PWM_Stop() 混用，因为那些 HAL 调用
+ * 会影响整个定时器。
  */
 #ifndef MOTOR_STM32_H
 #define MOTOR_STM32_H
@@ -34,8 +34,8 @@ typedef struct {
 
 struct MotorStm32PwmChannel {
     MotorStm32PwmTimer *timer;
-    uint32_t channel;       /* TIM_CHANNEL_1 .. TIM_CHANNEL_4 */
-    uint16_t max_compare;   /* ARR + 1 */
+    uint32_t channel;       /* TIM_CHANNEL_1 至 TIM_CHANNEL_4 */
+    uint16_t max_compare;   /* ARR + 1（自动重装载值 + 1） */
     uint8_t initialized;
 };
 
@@ -53,32 +53,31 @@ typedef struct {
 } MotorStm32Stby;
 
 /*
- * The timer must already have been initialized by CubeMX (PSC/ARR/PWM mode).
- * TimerInit does not start the timer, records ARR+1, and claims the TIM
- * instance. A second manager object for the same TIM is rejected.
- * TimerDeinit is allowed only after all channels are unregistered; it also
- * checks the actual CCxE/CCxNE bits before disabling CEN/MOE.
+ * 定时器必须已经由 CubeMX 完成初始化（PSC/ARR/PWM 模式）。
+ * TimerInit 不启动定时器，而是记录 ARR+1 并声明该 TIM 实例的所有权。
+ * 同一 TIM 的第二个管理器对象会被拒绝。
+ * 只有所有通道都注销后才能调用 TimerDeinit；它在关闭 CEN/MOE 之前，
+ * 还会检查实际的 CCxE/CCxNE 位。
  *
- * ChannelInit supports reinitialization of the same object while other
- * channels run. It disables only that channel. ChannelDeinit unregisters the
- * channel after disabling it and leaves other registered channels untouched.
+ * ChannelInit 支持在其他通道运行时对同一对象重新初始化；它只禁用该通道。
+ * ChannelDeinit 在禁用通道后将其注销，不影响其他已注册通道。
  */
 Motor_Status MotorStm32PwmTimer_Init(MotorStm32PwmTimer *timer,
                                      TIM_HandleTypeDef *htim);
 
-/* Release timer ownership; fails while any channel is still registered. */
+/* 释放定时器所有权；仍有通道注册时会失败。 */
 Motor_Status MotorStm32PwmTimer_Deinit(MotorStm32PwmTimer *timer);
 Motor_Status MotorStm32PwmChannel_Init(MotorStm32PwmChannel *channel,
                                        MotorStm32PwmTimer *timer,
                                        uint32_t tim_channel,
                                        uint16_t max_compare);
 
-/* Unregister one channel; other channels and their timer state stay active. */
+/* 注销一个通道；其他通道及其定时器状态保持活动。 */
 Motor_Status MotorStm32PwmChannel_Deinit(MotorStm32PwmChannel *channel);
 
 /*
- * Callback implementations intended for MotorDriverChannelPort and
- * MotorDriverStbyPort. Each ctx is MotorStm32Channel* or MotorStm32Stby*.
+ * 供 MotorDriverChannelPort 和 MotorDriverStbyPort 使用的回调函数（Callback）
+ * 实现。每个 ctx 分别为 MotorStm32Channel* 或 MotorStm32Stby*。
  */
 Motor_Status MotorStm32_ChannelWriteDirection(void *ctx,
                                               uint8_t in1,

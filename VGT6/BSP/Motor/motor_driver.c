@@ -1,8 +1,8 @@
 /*
  * motor_driver.c
  *
- * Portable TB6612FNG driver logic. All GPIO/timer access is through callbacks
- * supplied by the board port; this file never includes STM32 HAL headers.
+ * 可移植的 TB6612FNG 驱动器逻辑。所有 GPIO/定时器访问都通过板级端口
+ * 提供的回调函数（Callback）完成；本文件不包含 STM32 HAL 头文件。
  */
 #include "motor_driver.h"
 
@@ -44,11 +44,11 @@ static uint8_t channel_is_registered(const MotorDriver *driver,
 #define DRIVER_FAULT_CHANNEL     0x04u
 
 /*
- * Stop PWM and remove direction action without touching STBY.
- * Every callback is attempted even after one fails, so this is a best-effort
- * safe state transition. The chip STBY remains owned by MotorDriver.
- * This helper intentionally does not change channel->output: an existing
- * FAULT latch must survive a successful safety write until explicit recovery.
+ * 停止 PWM（脉宽调制）并清除方向动作，但不触碰 STBY（待机控制）。
+ * 即使某个回调失败，也会继续尝试其余所有回调，因此这是一个尽力而为的
+ * 安全状态转换。芯片 STBY 仍由 MotorDriver 统一管理。
+ * 该辅助函数有意不修改 channel->output：已有的 FAULT 锁存必须在
+ * 成功执行安全写入后继续保持，直到显式恢复。
  */
 static Motor_Status channel_write_safe_outputs(MotorDriverChannel *channel)
 {
@@ -90,16 +90,15 @@ static void channel_fail_safe(MotorDriverChannel *channel)
     uint8_t i;
 
     /*
-     * First make the failing channel safe. The helper attempts every one of
-     * its three callbacks even if an earlier callback fails.
+     * 首先让故障通道进入安全状态。该辅助函数会尝试三个回调中的每一个，
+     * 即使前面的回调失败也不会跳过。
      */
     (void)channel_write_safe_outputs(channel);
 
     /*
-     * The chip-level STBY is shared. Pulling it low is the only chip-wide
-     * shutdown available from this layer; try it regardless of which channel
-     * failed. A successful port callback is recorded, but it is not treated as
-     * physical confirmation of the external STBY pin.
+     * 芯片级 STBY 是共享资源。将其拉低是本层唯一可用的芯片级关断手段；
+     * 无论哪个通道发生故障，都应尝试拉低。端口回调成功只做记录，
+     * 不视为对外部 STBY 引脚的物理确认。
      */
     if (driver != NULL && driver->initialized) {
         status = driver->stby.write_stby(driver->stby.ctx, 0u);
@@ -113,10 +112,10 @@ static void channel_fail_safe(MotorDriverChannel *channel)
     }
 
     /*
-     * A channel fault affects the whole shared driver. Best-effort safe
-     * outputs are applied to every other registered channel as well, even if
-     * STBY could not be confirmed low. Continue through failures so one bad
-     * channel callback cannot skip safety work for later channels.
+     * 一个通道故障会影响整个共享驱动器。因此即使 STBY 未能确认拉低，
+     * 也会对每个其他已注册通道执行尽力而为的安全输出。
+     * 某个通道回调失败后仍继续处理后续通道，不能因为一次失败而跳过
+     * 其他通道的安全工作。
      */
     if (driver != NULL) {
         for (i = 0u; i < driver->channel_count; ++i) {
@@ -135,7 +134,7 @@ static void channel_fail_safe(MotorDriverChannel *channel)
         }
     }
 
-    /* Channel and driver faults are latched regardless of the STBY result. */
+    /* 无论 STBY 操作成功还是失败，都锁存通道故障和驱动器故障。 */
     channel_mark_fault(channel);
 }
 
@@ -455,10 +454,9 @@ Motor_Status MotorDriver_ChannelDrive(MotorDriverChannel *channel,
                         : MOTOR_OUTPUT_REVERSE;
 
     /*
-     * A duty-only update must not toggle direction pins. If direction is
-     * changing, first force PWM low, then change IN1/IN2, then re-establish the
-     * requested duty. This avoids applying a non-zero PWM to the new direction
-     * during the transition.
+     * 仅修改占空比时，不能翻转方向引脚。方向切换时，先把 PWM 强制为低，
+     * 再改变 IN1/IN2，最后恢复请求的占空比。这样可以避免方向切换过程中
+     * 把非零 PWM 施加到新方向。
      */
     if (channel->output == target_output && channel->pwm_enabled) {
         status = channel->port.set_compare(channel->port.ctx, compare);
@@ -549,8 +547,8 @@ Motor_Status MotorDriver_ChannelStop(MotorDriverChannel *channel,
     }
 
     /*
-     * PWM is first forced to zero. This is deliberately not called COAST:
-     * with valid direction pins and PWM=0 this is a short-brake condition.
+     * 先把 PWM 强制为 0。此处有意不称为 COAST：在方向引脚仍然有效的情况下，
+     * PWM=0 属于短刹车状态。
      */
     status = channel->port.set_compare(channel->port.ctx, 0u);
     if (status != MOTOR_OK) {
@@ -560,9 +558,9 @@ Motor_Status MotorDriver_ChannelStop(MotorDriverChannel *channel,
 
     if (mode == MOTOR_STOP_COAST) {
         /*
-         * Toshiba TB6612FNG COAST: IN1=0, IN2=0, PWM=1, STBY=1.
-         * The PWM channel is kept enabled so PWM=1 is a real high level, not
-         * a disabled output or a 0% duty request.
+         * 东芝 TB6612FNG 的 COAST（滑行）：IN1=0、IN2=0、PWM=1、STBY=1。
+         * 保持 PWM 通道使能，确保 PWM=1 是真实高电平，而不是禁用输出
+         * 或 0% 占空比请求。
          */
         status = channel->port.write_direction(channel->port.ctx, 0u, 0u);
         if (status != MOTOR_OK) {
@@ -587,8 +585,8 @@ Motor_Status MotorDriver_ChannelStop(MotorDriverChannel *channel,
         channel->output = MOTOR_OUTPUT_COAST;
     } else {
         /*
-         * TB6612FNG short brake: IN1=1, IN2=1, PWM arbitrary, STBY=1.
-         * PWM=0 is permitted and is the low-switching choice here.
+         * TB6612FNG 短刹车：IN1=1、IN2=1、PWM 任意、STBY=1。
+         * 允许 PWM=0，本实现选择低电平开关方案。
          */
         status = channel->port.write_direction(channel->port.ctx, 1u, 1u);
         if (status != MOTOR_OK) {

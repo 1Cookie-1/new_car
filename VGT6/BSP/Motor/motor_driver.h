@@ -1,50 +1,44 @@
 /*
  * motor_driver.h
  *
- * TB6612FNG chip-level and channel-level control, with no HAL dependency.
+ * TB6612FNG 芯片级与通道级控制，不依赖 HAL（硬件抽象层）。
  *
- * The driver owns the shared chip STBY resource. Channel port callbacks never
- * access STBY directly. MotorDriver_Init(), MotorDriver_Enable(),
- * MotorDriver_EnterStandby(), MotorDriver_Recover(), and the driver's
- * channel-fault safety path are the only places that drive STBY.
+ * 驱动器拥有共享芯片 STBY（待机控制）资源。通道端口回调函数（Callback）不会
+ * 直接访问 STBY。只有 MotorDriver_Init()、MotorDriver_Enable()、
+ * MotorDriver_EnterStandby()、MotorDriver_Recover() 以及驱动器的
+ * 通道故障安全处理（Fail-safe）路径会驱动 STBY。
  *
- * Initialization contract:
- *   - MotorDriver and MotorDriverChannel objects must be zero-initialized
- *     before their first Init call. Static board objects satisfy this.
- *   - MotorDriver_Init() drives STBY low. It does not start any PWM channel.
- *     If that write fails, the driver becomes an initialized but faulted
- *     object and STBY is reported as unknown; it is not treated as standby.
- *   - MotorDriver_Enable() is an explicit, separate chip-level operation.
- *   - MotorDriver_ChannelInit() leaves its channel disabled and does not
- *     change STBY.
+ * 初始化约定：
+ *   - MotorDriver 和 MotorDriverChannel 对象在首次调用 Init 前必须完成
+ *     零初始化。静态板级对象满足该要求。
+ *   - MotorDriver_Init() 将 STBY 拉低，不启动任何 PWM（脉宽调制）通道。
+ *     如果该写入失败，驱动器仍会进入已初始化但带故障的对象状态，
+ *     STBY 状态报告为未知，不能视为已经进入待机。
+ *   - MotorDriver_Enable() 是独立、显式的芯片级操作。
+ *   - MotorDriver_ChannelInit() 使通道保持禁用，且不会改变 STBY。
  *
- * Fault and recovery contract:
- *   - A failed STBY write, or a failed channel safety operation, latches a
- *     driver-level fault. Any channel port failure also latches FAULT on that
- *     channel and latches the driver-level channel-safety fault.
- *   - On a channel port failure, the failing channel is first given its
- *     best-effort safe outputs, then the shared STBY is commanded low. Other
- *     registered channels are also given best-effort safe outputs, including
- *     when STBY could not be confirmed low. A successful STBY callback records
- *     enabled=0 and stby_unknown=0; a failed callback records stby_unknown=1.
- *     These are port-level results, not physical measurements of STBY.
- *   - Normal Drive/SetCompare/Stop/ChannelInit operations do not clear a
- *     latched fault. A failed MotorDriver_EnterStandby() also does not clear it.
- *   - MotorDriver_Recover() first attempts STBY=0 and then safe-disables every
- *     registered channel. It clears the latches only if every one of those
- *     operations succeeds. It never enables STBY or starts PWM.
- *   - MotorDriver_IsStbyUnknown() reports that the last STBY write failed or
- *     the driver is not initialized. This is a port-operation indication; the
- *     physical STBY pin/device state is not measured.
+ * 故障与恢复约定：
+ *   - STBY 写入失败或通道安全操作失败，都会锁存驱动器级故障。
+ *     任何通道端口失败还会把该通道锁存为 FAULT，并锁存驱动器级通道安全故障。
+ *   - 发生通道端口失败时，先对故障通道执行尽力而为的安全输出，
+ *     然后命令共享 STBY 拉低。其他已注册通道也会接受尽力而为的安全输出，
+ *     即使 STBY 未能确认拉低。STBY 回调成功会记录 enabled=0 和
+ *     stby_unknown=0；回调失败会记录 stby_unknown=1。这些只是端口级结果，
+ *     并非对 STBY 的物理测量。
+ *   - 正常的 Drive/SetCompare/Stop/ChannelInit 操作不会清除已锁存故障。
+ *     MotorDriver_EnterStandby() 失败同样不会清除故障。
+ *   - MotorDriver_Recover() 先尝试 STBY=0，再安全禁用所有已注册通道。
+ *     只有上述操作全部成功时才清除锁存，绝不会使能 STBY 或启动 PWM。
+ *   - MotorDriver_IsStbyUnknown() 表示最近一次 STBY 写入失败，或驱动器尚未初始化。
+ *     这只是端口操作指示，不是对物理 STBY 引脚/器件状态的测量。
  *
- * TB6612FNG channel truth table used by this driver:
- *   COAST : IN1=0, IN2=0, PWM=1, STBY=1
- *   BRAKE : IN1=1, IN2=1, PWM arbitrary, STBY=1
- *   STBY=0: chip standby
+ * 本驱动器使用的 TB6612FNG 通道真值表：
+ *   COAST（滑行）: IN1=0、IN2=0、PWM=1、STBY=1
+ *   BRAKE（刹车）: IN1=1、IN2=1、PWM 任意、STBY=1
+ *   STBY=0: 芯片待机
  *
- * "IN1=0, IN2=0, PWM=0" is not represented as COAST. It is only used as a
- * temporary disabled/fault state while STBY is low or while the channel is
- * disabled during initialization.
+ * "IN1=0、IN2=0、PWM=0" 不代表 COAST。它仅用作临时的禁用/故障状态，
+ * 发生在 STBY 为低时，或通道在初始化期间被禁用时。
  */
 #ifndef MOTOR_DRIVER_H
 #define MOTOR_DRIVER_H
@@ -75,7 +69,7 @@ typedef struct {
 typedef struct {
     MotorDriver *driver;
     MotorDriverChannelPort port;
-    uint16_t max_compare;  /* ARR + 1; legal compare range is 0..max_compare. */
+    uint16_t max_compare;  /* ARR + 1；合法比较值（Compare）范围为 0..max_compare。 */
 } MotorDriverChannelConfig;
 
 typedef struct {
@@ -97,50 +91,46 @@ struct MotorDriver {
     MotorDriverChannel *channels[MOTOR_DRIVER_MAX_CHANNELS];
     uint8_t channel_count;
     uint8_t initialized;
-    uint8_t enabled;       /* Last successfully commanded STBY level (0/1). */
-    uint8_t stby_unknown;  /* Last STBY write failed; actual state unknown. */
-    uint8_t fault_mask;    /* Latched driver-level fault bits. */
+    uint8_t enabled;       /* 最近一次成功命令的 STBY 电平（0/1）。 */
+    uint8_t stby_unknown;  /* 最近一次 STBY 写入失败；实际状态未知。 */
+    uint8_t fault_mask;    /* 锁存的驱动器级故障位。 */
 };
 
-/* Chip-level lifecycle. Init() always leaves STBY low. */
+/* 芯片级生命周期。Init() 始终使 STBY 保持低电平。 */
 Motor_Status MotorDriver_Init(MotorDriver *driver,
                               const MotorDriverConfig *config);
 Motor_Status MotorDriver_Enable(MotorDriver *driver);
 Motor_Status MotorDriver_EnterStandby(MotorDriver *driver);
 
 /*
- * IsEnabled() returns 1 only when the last STBY level was successfully
- * commanded high and no driver/channel fault is latched. IsFaulted() includes
- * latched driver faults, STBY-unknown state, and channel FAULT states.
- * IsStbyUnknown() also returns 1 for an uninitialized/NULL driver.
+ * 只有在最近一次 STBY 电平成功命令为高、且没有锁存任何驱动器/通道故障时，
+ * IsEnabled() 才返回 1。IsFaulted() 包含锁存的驱动器故障、STBY 未知状态
+ * 以及通道 FAULT 状态；IsStbyUnknown() 对未初始化或为 NULL 的驱动器也返回 1。
  */
 uint8_t MotorDriver_IsEnabled(const MotorDriver *driver);
 uint8_t MotorDriver_IsFaulted(const MotorDriver *driver);
 uint8_t MotorDriver_IsStbyUnknown(const MotorDriver *driver);
 
 /*
- * Explicit fault recovery. Clears latched driver/channel faults only when
- * STBY=0 and safe-disable of every registered channel all succeed. Leaves the
- * driver in STBY=0 with no PWM running; the caller must explicitly enable the
- * driver afterwards. Returns MOTOR_ERR_HW if any safety operation fails.
- * If no fault is latched, Recover() is a no-op returning MOTOR_OK.
+ * 显式故障恢复。只有当 STBY=0 且所有已注册通道的安全禁用全部成功时，
+ * 才清除锁存的驱动器/通道故障。恢复后驱动器保持 STBY=0、无 PWM 运行；
+ * 调用者必须随后显式使能驱动器。任何安全操作失败时返回 MOTOR_ERR_HW。
+ * 如果没有锁存故障，Recover() 为空操作并返回 MOTOR_OK。
  */
 Motor_Status MotorDriver_Recover(MotorDriver *driver);
 
 /*
- * Channel-level lifecycle.
+ * 通道级生命周期。
  *
- * ChannelInit() binds/registers a channel, disables its PWM channel, sets its
- * compare to zero, and drives IN1/IN2 low. It does not change STBY on success.
- * A hardware failure during those safe initialization writes enters the same
- * channel-fault fallback: shared STBY low and best-effort safe outputs for all
- * registered channels.
- * ChannelInit() is rejected while the driver has a latched fault or unknown
- * STBY state.
- * ChannelDrive() requires STBY=1 and a compare value in 1..max_compare.
- * ChannelSetCompare() changes duty only while the channel is already driving.
- * ChannelStop() requires STBY=1 and keeps the channel's timer enable separate
- * from the shared chip STBY resource.
+ * ChannelInit() 绑定/注册通道，禁用其 PWM 通道，将比较值清零，并把 IN1/IN2 拉低。
+ * 初始化成功时不会改变 STBY。如果这些安全初始化写入过程中发生硬件失败，
+ * 会进入同一个通道故障兜底路径：共享 STBY 拉低，并对所有已注册通道执行
+ * 尽力而为的安全输出。
+ * 驱动器存在锁存故障或 STBY 未知时，ChannelInit() 会被拒绝。
+ * ChannelDrive() 要求 STBY=1，且比较值在 1..max_compare 范围内。
+ * ChannelSetCompare() 仅在通道已经驱动时修改占空比。
+ * ChannelStop() 要求 STBY=1，并保持通道定时器使能状态与共享芯片 STBY
+ * 资源相互独立。
  */
 Motor_Status MotorDriver_ChannelInit(MotorDriverChannel *channel,
                                      const MotorDriverChannelConfig *config);
